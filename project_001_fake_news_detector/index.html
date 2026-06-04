@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake News Detector</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; }
+        button { background: #4CAF50; color: white; padding: 10px; border: none; cursor: pointer; }
+        .result { margin-top: 20px; padding: 10px; border-radius: 5px; }
+        .fake { background: #ffcccc; color: red; }
+        .real { background: #ccffcc; color: green; }
+    </style>
+</head>
+<body>
+    <h1>📰 Fake News Detector</h1>
+    <textarea id="newsInput" placeholder="Paste news article here..."></textarea>
+    <button onclick="detectFakeNews()">Analyze</button>
+    <div id="result" class="result"></div>
+
+    <script>
+        const fakeKeywords = ["miracle cure", "conspiracy", "shocking", "hidden truth", "government hiding"];
+        const realKeywords = ["study shows", "research published", "scientists confirm", "official statement"];
+
+        function detectFakeNews() {
+            const text = document.getElementById('newsInput').value.toLowerCase();
+            let fakeScore = fakeKeywords.filter(kw => text.includes(kw)).length;
+            let realScore = realKeywords.filter(kw => text.includes(kw)).length;
+            
+            const resultDiv = document.getElementById('result');
+            if (fakeScore > realScore) {
+                resultDiv.innerHTML = "⚠️ LIKELY FAKE NEWS";
+                resultDiv.className = "result fake";
+            } else if (realScore > fakeScore) {
+                resultDiv.innerHTML = "✅ LIKELY REAL NEWS";
+                resultDiv.className = "result real";
+            } else {
+                resultDiv.innerHTML = "❓ UNCERTAIN - Verify with sources";
+                resultDiv.className = "result";
+            }
+        }
+    </script>
+</body>
+</html>
