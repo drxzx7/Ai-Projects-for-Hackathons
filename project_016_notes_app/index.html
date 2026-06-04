@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes App with Auto-Save</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; }
+        .note-editor { margin-bottom: 20px; }
+        textarea { width: 100%; height: 200px; padding: 10px; font-size: 16px; font-family: Arial; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; cursor: pointer; margin: 5px; }
+        .delete-btn { background: #dc3545; }
+        .note-list { margin-top: 20px; }
+        .note-item { background: #f4f4f4; padding: 10px; margin: 5px 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .note-title { flex: 1; }
+        .note-date { font-size: 12px; color: #666; margin-left: 10px; }
+        .active-note { background: #007bff; color: white; }
+        .status { color: #28a745; font-size: 12px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <h1>📝 Notes App with Auto-Save</h1>
+    
+    <div class="note-editor">
+        <input type="text" id="noteTitle" placeholder="Note title" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+        <textarea id="noteContent" placeholder="Write your note here..."></textarea>
+        <button onclick="saveNote()">💾 Save Note</button>
+        <button class="delete-btn" onclick="deleteCurrentNote()">🗑️ Delete Note</button>
+        <div class="status" id="status"></div>
+    </div>
+    
+    <h3>My Notes:</h3>
+    <div id="noteList" class="note-list"></div>
+
+    <script>
+        let notes = [];
+        let currentNoteId = null;
+        let autoSaveTimeout = null;
+        
+        // Load notes from localStorage
+        function loadNotes() {
+            const saved = localStorage.getItem('notes');
+            if (saved) {
+                notes = JSON.parse(saved);
+            } else {
+                // Sample notes
+                notes = [
+                    { id: Date.now(), title: "Welcome!", content: "Start writing your notes here. They auto-save!", date: new Date().toLocaleString() }
+                ];
+            }
+            renderNoteList();
+        }
+        
+        function saveNote() {
+            const title = document.getElementById('noteTitle').value;
+            const content = document.getElementById('noteContent').value;
+            
+            if (!title && !content) return;
+            
+            if (currentNoteId) {
+                // Update existing note
+                const index = notes.findIndex(n => n.id == currentNoteId);
+                if (index !== -1) {
+                    notes[index] = { 
+                        ...notes[index], 
+                        title: title || "Untitled", 
+                        content: content,
+                        date: new Date().toLocaleString()
+                    };
+                }
+            } else {
+                // Create new note
+                const newNote = {
+                    id: Date.now(),
+                    title: title || "Untitled",
+                    content: content,
+                    date: new Date().toLocaleString()
+                };
+                notes.push(newNote);
+                currentNoteId = newNote.id;
+            }
+            
+            localStorage.setItem('notes', JSON.stringify(notes));
+            renderNoteList();
+            showStatus("✅ Note saved!");
+            
+            // Clear auto-save timer
+            if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+        }
+        
+        function autoSave() {
+            if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+            autoSaveTimeout = setTimeout(() => {
+                const title = document.getElementById('noteTitle').value;
+                const content = document.getElementById('noteContent').value;
+                if (title || content) {
+                    saveNote();
+                    showStatus("💾 Auto-saved");
+                }
+            }, 2000);
+        }
+        
+        function showStatus(message) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = message;
+            setTimeout(() => {
+                if (statusDiv.innerHTML === message) statusDiv.innerHTML = "";
+            }, 2000);
+        }
+        
+        function loadNote(note) {
+            currentNoteId = note.id;
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteContent').value = note.content;
+        }
+        
+        function deleteCurrentNote() {
+            if (!currentNoteId) return;
+            
+            if (confirm("Delete this note?")) {
+                notes = notes.filter(n => n.id != currentNoteId);
+                localStorage.setItem('notes', JSON.stringify(notes));
+                currentNoteId = null;
+                document.getElementById('noteTitle').value = "";
+                document.getElementById('noteContent').value = "";
+                renderNoteList();
+                showStatus("🗑️ Note deleted");
+            }
+        }
+        
+        function renderNoteList() {
+            const listDiv = document.getElementById('noteList');
+            if (notes.length === 0) {
+                listDiv.innerHTML = "<p>No notes yet. Create one!</p>";
+                return;
+            }
+            
+            listDiv.innerHTML = "";
+            notes.forEach(note => {
+                const noteDiv = document.createElement('div');
+                noteDiv.className = 'note-item';
+                if (currentNoteId == note.id) noteDiv.classList.add('active-note');
+                
+                noteDiv.innerHTML = `
+                    <div class="note-title" onclick="loadNote(${JSON.stringify(note).replace(/"/g, '&quot;')})">
+                        <strong>${escapeHtml(note.title)}</strong>
+                        <div class="note-date">${note.date}</div>
+                    </div>
+                `;
+                listDiv.appendChild(noteDiv);
+            });
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Event listeners for auto-save
+        document.getElementById('noteTitle').addEventListener('input', autoSave);
+        document.getElementById('noteContent').addEventListener('input', autoSave);
+        
+        // Initialize
+        loadNotes();
+        
+        // Load first note if exists
+        if (notes.length > 0) {
+            loadNote(notes[0]);
+        }
+    </script>
+</body>
+</html>

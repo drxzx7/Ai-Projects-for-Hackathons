@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Age Calculator</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: auto; }
+        input { width: 100%; padding: 10px; margin: 10px 0; }
+        button { background: #007bff; color: white; padding: 10px; width: 100%; border: none; cursor: pointer; }
+        .result { background: #f0f0f0; padding: 20px; margin-top: 20px; border-radius: 10px; text-align: center; }
+        .age-number { font-size: 48px; font-weight: bold; color: #007bff; }
+        .detail { margin: 10px 0; font-size: 14px; color: #666; }
+        .zodiac { margin-top: 15px; padding: 10px; background: #e8f4f8; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🎂 Age Calculator</h1>
+    
+    <input type="date" id="birthDate">
+    <button onclick="calculateAge()">Calculate Age</button>
+    
+    <div id="result"></div>
+
+    <script>
+        function calculateAge() {
+            const birthDate = new Date(document.getElementById('birthDate').value);
+            const today = new Date();
+            
+            if (!birthDate || birthDate == 'Invalid Date') {
+                document.getElementById('result').innerHTML = '<div class="result">❌ Please select a valid date.</div>';
+                return;
+            }
+            
+            if (birthDate > today) {
+                document.getElementById('result').innerHTML = '<div class="result">❌ Birth date cannot be in the future.</div>';
+                return;
+            }
+            
+            let years = today.getFullYear() - birthDate.getFullYear();
+            let months = today.getMonth() - birthDate.getMonth();
+            let days = today.getDate() - birthDate.getDate();
+            
+            if (days < 0) {
+                months--;
+                const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                days += lastMonth.getDate();
+            }
+            
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            // Total days alive
+            const timeDiff = today - birthDate;
+            const totalDays = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+            const totalHours = totalDays * 24;
+            const nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            if (nextBirthday < today) nextBirthday.setFullYear(today.getFullYear() + 1);
+            const daysToBirthday = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
+            
+            // Zodiac sign
+            const zodiac = getZodiac(birthDate.getMonth() + 1, birthDate.getDate());
+            
+            document.getElementById('result').innerHTML = `
+                <div class="result">
+                    <div class="age-number">${years} years ${months} months ${days} days</div>
+                    <div class="detail">📅 You are ${years} years old</div>
+                    <div class="detail">⏱️ ${totalDays.toLocaleString()} days alive</div>
+                    <div class="detail">⏰ ${totalHours.toLocaleString()} hours alive</div>
+                    <div class="detail">🎂 ${daysToBirthday} days until your next birthday</div>
+                    <div class="zodiac">⭐ Zodiac Sign: ${zodiac}</div>
+                </div>
+            `;
+        }
+        
+        function getZodiac(month, day) {
+            if ((month == 1 && day >= 20) || (month == 2 && day <= 18)) return "Aquarius ♒";
+            if ((month == 2 && day >= 19) || (month == 3 && day <= 20)) return "Pisces ♓";
+            if ((month == 3 && day >= 21) || (month == 4 && day <= 19)) return "Aries ♈";
+            if ((month == 4 && day >= 20) || (month == 5 && day <= 20)) return "Taurus ♉";
+            if ((month == 5 && day >= 21) || (month == 6 && day <= 20)) return "Gemini ♊";
+            if ((month == 6 && day >= 21) || (month == 7 && day <= 22)) return "Cancer ♋";
+            if ((month == 7 && day >= 23) || (month == 8 && day <= 22)) return "Leo ♌";
+            if ((month == 8 && day >= 23) || (month == 9 && day <= 22)) return "Virgo ♍";
+            if ((month == 9 && day >= 23) || (month == 10 && day <= 22)) return "Libra ♎";
+            if ((month == 10 && day >= 23) || (month == 11 && day <= 21)) return "Scorpio ♏";
+            if ((month == 11 && day >= 22) || (month == 12 && day <= 21)) return "Sagittarius ♐";
+            return "Capricorn ♑";
+        }
+    </script>
+</body>
+</html>

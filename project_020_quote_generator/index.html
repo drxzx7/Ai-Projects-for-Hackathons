@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Random Quote Generator</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 700px; margin: auto; text-align: center; }
+        .quote-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 50px; border-radius: 20px; margin: 30px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .quote-text { font-size: 28px; font-style: italic; line-height: 1.4; }
+        .quote-author { font-size: 20px; margin-top: 20px; opacity: 0.9; }
+        button { background: white; color: #667eea; padding: 12px 30px; border: none; border-radius: 50px; cursor: pointer; font-size: 16px; font-weight: bold; margin: 5px; }
+        .share-btn { background: #1da1f2; color: white; }
+        .copy-btn { background: #28a745; color: white; }
+        .category-buttons button { background: rgba(255,255,255,0.2); color: white; }
+    </style>
+</head>
+<body>
+    <h1>💭 Random Quote Generator</h1>
+    
+    <div class="category-buttons">
+        <button onclick="setCategory('all')">✨ All</button>
+        <button onclick="setCategory('inspiration')">🌟 Inspiration</button>
+        <button onclick="setCategory('life')">🌸 Life</button>
+        <button onclick="setCategory('success')">🏆 Success</button>
+        <button onclick="setCategory('love')">💖 Love</button>
+    </div>
+    
+    <div class="quote-box">
+        <div class="quote-text" id="quoteText">"The only way to do great work is to love what you do."</div>
+        <div class="quote-author" id="quoteAuthor">- Steve Jobs</div>
+    </div>
+    
+    <div>
+        <button onclick="generateQuote()">🎲 New Quote</button>
+        <button class="copy-btn" onclick="copyQuote()">📋 Copy Quote</button>
+        <button class="share-btn" onclick="shareQuote()">🐦 Share on Twitter</button>
+    </div>
+
+    <script>
+        let currentCategory = 'all';
+        
+        const quotes = {
+            inspiration: [
+                { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+                { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+                { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+                { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+                { text: "The only limit to our realization of tomorrow is our doubts of today.", author: "Franklin D. Roosevelt" }
+            ],
+            life: [
+                { text: "In the end, it's not the years in your life that count. It's the life in your years.", author: "Abraham Lincoln" },
+                { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+                { text: "The purpose of our lives is to be happy.", author: "Dalai Lama" },
+                { text: "Get busy living or get busy dying.", author: "Stephen King" },
+                { text: "Life is really simple, but we insist on making it complicated.", author: "Confucius" }
+            ],
+            success: [
+                { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+                { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+                { text: "Success usually comes to those who are too busy to be looking for it.", author: "Henry David Thoreau" },
+                { text: "Don't be afraid to give up the good to go for the great.", author: "John D. Rockefeller" },
+                { text: "I find that the harder I work, the more luck I seem to have.", author: "Thomas Jefferson" }
+            ],
+            love: [
+                { text: "Where there is love, there is life.", author: "Mahatma Gandhi" },
+                { text: "The best thing to hold onto in life is each other.", author: "Audrey Hepburn" },
+                { text: "Love all, trust a few, do wrong to none.", author: "William Shakespeare" },
+                { text: "Being deeply loved by someone gives you strength, while loving someone deeply gives you courage.", author: "Lao Tzu" },
+                { text: "Love is composed of a single soul inhabiting two bodies.", author: "Aristotle" }
+            ],
+            all: []
+        };
+        
+        // Populate 'all' category
+        for (let cat in quotes) {
+            if (cat !== 'all') {
+                quotes.all.push(...quotes[cat]);
+            }
+        }
+        
+        function setCategory(category) {
+            currentCategory = category;
+            generateQuote();
+        }
+        
+        function generateQuote() {
+            let quoteList = quotes[currentCategory];
+            if (!quoteList || quoteList.length === 0) {
+                quoteList = quotes.all;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * quoteList.length);
+            const quote = quoteList[randomIndex];
+            
+            document.getElementById('quoteText').innerHTML = `"${quote.text}"`;
+            document.getElementById('quoteAuthor').innerHTML = `- ${quote.author}`;
+        }
+        
+        function copyQuote() {
+            const text = document.getElementById('quoteText').innerText;
+            const author = document.getElementById('quoteAuthor').innerText;
+            const fullQuote = `${text} ${author}`;
+            
+            navigator.clipboard.writeText(fullQuote);
+            alert("Quote copied to clipboard!");
+        }
+        
+        function shareQuote() {
+            const text = document.getElementById('quoteText').innerText;
+            const author = document.getElementById('quoteAuthor').innerText;
+            const fullQuote = `${text} ${author}`;
+            const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(fullQuote)}`;
+            window.open(twitterUrl, '_blank');
+        }
+        
+        // Generate initial quote
+        generateQuote();
+    </script>
+</body>
+</html>

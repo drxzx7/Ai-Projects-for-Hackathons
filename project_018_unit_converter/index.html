@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Unit Converter</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        select, input { padding: 10px; margin: 10px 0; width: 100%; }
+        button { background: #28a745; color: white; padding: 10px; width: 100%; border: none; cursor: pointer; }
+        .result { background: #d4edda; padding: 20px; margin-top: 20px; border-radius: 5px; text-align: center; font-size: 24px; }
+        .conversion-box { background: #f4f4f4; padding: 20px; border-radius: 10px; margin-top: 20px; }
+        .swap { background: #6c757d; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <h1>📏 Unit Converter</h1>
+    
+    <div class="conversion-box">
+        <select id="category" onchange="updateUnits()">
+            <option value="length">Length</option>
+            <option value="weight">Weight</option>
+            <option value="temperature">Temperature</option>
+            <option value="area">Area</option>
+            <option value="volume">Volume</option>
+        </select>
+        
+        <input type="number" id="inputValue" placeholder="Enter value" value="1">
+        
+        <select id="fromUnit"></select>
+        <button class="swap" onclick="swapUnits()">⇄ Swap Units</button>
+        <select id="toUnit"></select>
+        
+        <button onclick="convert()">Convert</button>
+        
+        <div id="result" class="result">--</div>
+    </div>
+
+    <script>
+        const conversions = {
+            length: {
+                "Meters": 1,
+                "Kilometers": 0.001,
+                "Centimeters": 100,
+                "Millimeters": 1000,
+                "Miles": 0.000621371,
+                "Feet": 3.28084,
+                "Inches": 39.3701,
+                "Yards": 1.09361
+            },
+            weight: {
+                "Kilograms": 1,
+                "Grams": 1000,
+                "Milligrams": 1000000,
+                "Pounds": 2.20462,
+                "Ounces": 35.274
+            },
+            temperature: {
+                "Celsius": "C",
+                "Fahrenheit": "F",
+                "Kelvin": "K"
+            },
+            area: {
+                "Square Meters": 1,
+                "Square Kilometers": 0.000001,
+                "Square Feet": 10.7639,
+                "Square Miles": 3.861e-7,
+                "Acres": 0.000247105
+            },
+            volume: {
+                "Liters": 1,
+                "Milliliters": 1000,
+                "Gallons": 0.264172,
+                "Quarts": 1.05669,
+                "Cups": 4.16667
+            }
+        };
+        
+        let currentCategory = "length";
+        
+        function updateUnits() {
+            currentCategory = document.getElementById('category').value;
+            const fromSelect = document.getElementById('fromUnit');
+            const toSelect = document.getElementById('toUnit');
+            
+            const units = Object.keys(conversions[currentCategory]);
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+            
+            units.forEach(unit => {
+                const option1 = document.createElement('option');
+                option1.value = unit;
+                option1.textContent = unit;
+                fromSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = unit;
+                option2.textContent = unit;
+                toSelect.appendChild(option2);
+            });
+            
+            if (units.length > 1) {
+                toSelect.selectedIndex = 1;
+            }
+            
+            convert();
+        }
+        
+        function convertTemperature(value, from, to) {
+            let celsius;
+            // Convert to Celsius first
+            if (from === "Celsius") celsius = value;
+            else if (from === "Fahrenheit") celsius = (value - 32) * 5/9;
+            else if (from === "Kelvin") celsius = value - 273.15;
+            
+            // Convert from Celsius to target
+            if (to === "Celsius") return celsius;
+            if (to === "Fahrenheit") return (celsius * 9/5) + 32;
+            if (to === "Kelvin") return celsius + 273.15;
+            return value;
+        }
+        
+        function convert() {
+            const value = parseFloat(document.getElementById('inputValue').value);
+            const from = document.getElementById('fromUnit').value;
+            const to = document.getElementById('toUnit').value;
+            const resultDiv = document.getElementById('result');
+            
+            if (isNaN(value)) {
+                resultDiv.innerHTML = "❌ Please enter a valid number";
+                return;
+            }
+            
+            let result;
+            
+            if (currentCategory === "temperature") {
+                result = convertTemperature(value, from, to);
+                resultDiv.innerHTML = `${value} ${from} = ${result.toFixed(2)} ${to}`;
+            } else {
+                const factor = conversions[currentCategory][to] / conversions[currentCategory][from];
+                result = value * factor;
+                resultDiv.innerHTML = `${value} ${from} = ${result.toFixed(4)} ${to}`;
+            }
+        }
+        
+        function swapUnits() {
+            const from = document.getElementById('fromUnit');
+            const to = document.getElementById('toUnit');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+            convert();
+        }
+        
+        // Initialize
+        updateUnits();
+        document.getElementById('inputValue').addEventListener('input', convert);
+        document.getElementById('fromUnit').addEventListener('change', convert);
+        document.getElementById('toUnit').addEventListener('change', convert);
+    </script>
+</body>
+</html>
