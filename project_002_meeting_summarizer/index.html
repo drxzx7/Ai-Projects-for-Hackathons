@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meeting Summarizer</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 700px; margin: auto; }
+        button { background: #007bff; color: white; padding: 10px 20px; margin: 5px; border: none; cursor: pointer; }
+        #transcript { background: #f0f0f0; padding: 10px; min-height: 100px; margin: 10px 0; white-space: pre-wrap; }
+        #summary { background: #e8f4f8; padding: 10px; min-height: 80px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🎙️ Meeting Summarizer</h1>
+    <button id="startBtn">🎤 Start Recording</button>
+    <button id="stopBtn" disabled>⏹️ Stop</button>
+    <button onclick="summarize()">📝 Generate Summary</button>
+    <h3>Transcript:</h3>
+    <div id="transcript"></div>
+    <h3>Summary & Action Items:</h3>
+    <div id="summary"></div>
+
+    <script>
+        let recognition = null;
+        let fullTranscript = "";
+
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+
+            recognition.onresult = (event) => {
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        fullTranscript += event.results[i][0].transcript + " ";
+                    }
+                }
+                document.getElementById('transcript').innerHTML = fullTranscript;
+            };
+        } else {
+            alert("Speech recognition not supported in this browser");
+        }
+
+        document.getElementById('startBtn').onclick = () => {
+            fullTranscript = "";
+            recognition.start();
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+        };
+
+        document.getElementById('stopBtn').onclick = () => {
+            recognition.stop();
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+        };
+
+        function summarize() {
+            let text = fullTranscript;
+            if (text.length < 20) {
+                document.getElementById('summary').innerHTML = "Not enough text. Record more speech.";
+                return;
+            }
+            
+            let sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+            let wordCount = {};
+            let words = text.toLowerCase().split(/\s+/);
+            words.forEach(w => { if(w.length > 3) wordCount[w] = (wordCount[w] || 0) + 1; });
+            
+            let scored = sentences.map(s => {
+                let score = s.toLowerCase().split(/\s+/).reduce((sum, w) => sum + (wordCount[w] || 0), 0);
+                return { text: s, score: score };
+            });
+            
+            scored.sort((a,b) => b.score - a.score);
+            let summary = scored.slice(0, 3).map(s => s.text).join(" ");
+            
+            let hasAction = text.toLowerCase().includes("will") || text.toLowerCase().includes("need to");
+            
+            document.getElementById('summary').innerHTML = 
+                "<strong>Summary:</strong><br>" + summary + 
+                (hasAction ? "<br><br>✅ Action items detected!" : "");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sentiment Analyzer</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: auto; }
+        textarea { width: 100%; height: 150px; margin: 10px 0; padding: 10px; }
+        button { background: #28a745; color: white; padding: 10px; width: 100%; border: none; cursor: pointer; }
+        .positive { background: #d4edda; color: #155724; padding: 10px; margin-top: 10px; }
+        .negative { background: #f8d7da; color: #721c24; padding: 10px; margin-top: 10px; }
+        .neutral { background: #fff3cd; color: #856404; padding: 10px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>😊 Sentiment Analyzer</h1>
+    <textarea id="textInput" placeholder="Enter text to analyze..."></textarea>
+    <button onclick="analyzeSentiment()">Analyze Emotion</button>
+    <div id="result"></div>
+
+    <script>
+        const positiveWords = { "good":1, "great":2, "excellent":3, "amazing":3, "love":2, "happy":2, "awesome":2 };
+        const negativeWords = { "bad":-1, "terrible":-3, "awful":-3, "hate":-2, "sad":-2, "worst":-3, "horrible":-3 };
+        
+        function analyzeSentiment() {
+            let text = document.getElementById('textInput').value.toLowerCase();
+            let words = text.split(/\s+/);
+            let score = 0;
+            
+            words.forEach(word => {
+                if(positiveWords[word]) score += positiveWords[word];
+                if(negativeWords[word]) score += negativeWords[word];
+            });
+            
+            const resultDiv = document.getElementById('result');
+            if(score > 1) {
+                resultDiv.innerHTML = "😊 Positive Sentiment (Score: " + score + ")";
+                resultDiv.className = "positive";
+            } else if(score < -1) {
+                resultDiv.innerHTML = "😞 Negative Sentiment (Score: " + score + ")";
+                resultDiv.className = "negative";
+            } else {
+                resultDiv.innerHTML = "😐 Neutral Sentiment (Score: " + score + ")";
+                resultDiv.className = "neutral";
+            }
+        }
+    </script>
+</body>
+</html>
