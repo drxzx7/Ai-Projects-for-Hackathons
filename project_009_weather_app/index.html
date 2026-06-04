@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather App</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: auto; text-align: center; }
+        input { padding: 10px; width: 70%; margin: 10px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .weather-card { background: #f0f0f0; padding: 20px; margin-top: 20px; border-radius: 10px; }
+        .temp { font-size: 48px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🌤️ Weather App</h1>
+    <input type="text" id="city" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+    <div id="weatherResult"></div>
+
+    <script>
+        // Demo mode - since free APIs need API keys, this simulates weather data
+        function getWeather() {
+            const city = document.getElementById('city').value;
+            if (!city) {
+                alert("Please enter a city name");
+                return;
+            }
+            
+            // Simulated weather data (hackathon demo)
+            const conditions = ["Sunny ☀️", "Cloudy ☁️", "Rainy 🌧️", "Stormy ⛈️", "Snowy ❄️"];
+            const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+            const randomTemp = Math.floor(Math.random() * 35) + (-5);
+            const randomHumidity = Math.floor(Math.random() * 100);
+            
+            document.getElementById('weatherResult').innerHTML = `
+                <div class="weather-card">
+                    <h2>📍 ${city.toUpperCase()}</h2>
+                    <div class="temp">${randomTemp}°C</div>
+                    <div>${randomCondition}</div>
+                    <div>💧 Humidity: ${randomHumidity}%</div>
+                    <div>🌬️ Wind: ${Math.floor(Math.random() * 30)} km/h</div>
+                    <small style="display:block; margin-top:10px;">*Demo mode - Add OpenWeatherMap API key for real data</small>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

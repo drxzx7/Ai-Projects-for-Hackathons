@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spam Detector</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        textarea { width: 100%; height: 120px; margin: 10px 0; padding: 10px; }
+        button { background: #dc3545; color: white; padding: 10px; width: 100%; border: none; cursor: pointer; font-size: 16px; }
+        .spam { background: #f8d7da; color: #721c24; padding: 10px; margin-top: 10px; border-radius: 5px; }
+        .ham { background: #d4edda; color: #155724; padding: 10px; margin-top: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>📧 Spam Detector</h1>
+    <textarea id="messageInput" placeholder="Paste email or message here..."></textarea>
+    <button onclick="detectSpam()">Check for Spam</button>
+    <div id="result"></div>
+
+    <script>
+        const spamKeywords = [
+            "free", "win", "prize", "lottery", "click here", "urgent", "limited time",
+            "congratulations", "cash", "million", "password", "verify", "account suspended",
+            "bank", "credit card", "nigerian prince", "winner", "claim your", "discount"
+        ];
+        
+        function detectSpam() {
+            const text = document.getElementById('messageInput').value.toLowerCase();
+            let spamScore = 0;
+            let foundKeywords = [];
+            
+            spamKeywords.forEach(keyword => {
+                if (text.includes(keyword)) {
+                    spamScore++;
+                    foundKeywords.push(keyword);
+                }
+            });
+            
+            const resultDiv = document.getElementById('result');
+            const percentage = Math.min(100, (spamScore / spamKeywords.length) * 100);
+            
+            if (spamScore > 3 || percentage > 20) {
+                resultDiv.innerHTML = `
+                    <strong>⚠️ SPAM DETECTED! (${Math.round(percentage)}% spam confidence)</strong><br>
+                    Suspicious keywords found: ${foundKeywords.slice(0, 5).join(", ")}<br>
+                    <small>Do not click links or reply to this message.</small>
+                `;
+                resultDiv.className = "spam";
+            } else if (spamScore > 0) {
+                resultDiv.innerHTML = `
+                    <strong>⚠️ SUSPICIOUS (${Math.round(percentage)}% spam confidence)</strong><br>
+                    Keywords: ${foundKeywords.join(", ")}<br>
+                    <small>Proceed with caution.</small>
+                `;
+                resultDiv.className = "spam";
+            } else {
+                resultDiv.innerHTML = `
+                    <strong>✅ SAFE - No spam indicators found</strong><br>
+                    This message appears legitimate.
+                `;
+                resultDiv.className = "ham";
+            }
+        }
+    </script>
+</body>
+</html>
