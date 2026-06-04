@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>URL Shortener</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        input { width: 100%; padding: 10px; margin: 10px 0; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; cursor: pointer; }
+        .result { background: #d4edda; padding: 15px; margin-top: 20px; border-radius: 5px; word-break: break-all; }
+        .short-url { color: #28a745; font-weight: bold; font-size: 18px; }
+        .copy-btn { background: #6c757d; margin-left: 10px; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>🔗 URL Shortener</h1>
+    
+    <input type="url" id="longUrl" placeholder="Enter long URL (e.g., https://example.com/very/long/url)">
+    <button onclick="shortenUrl()">Shorten URL</button>
+    
+    <div id="result"></div>
+
+    <script>
+        let urlDatabase = {};
+        
+        function generateShortCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let shortCode = '';
+            for (let i = 0; i < 6; i++) {
+                shortCode += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return shortCode;
+        }
+        
+        function shortenUrl() {
+            const longUrl = document.getElementById('longUrl').value.trim();
+            const resultDiv = document.getElementById('result');
+            
+            if (!longUrl) {
+                resultDiv.innerHTML = '<div class="result error">❌ Please enter a URL.</div>';
+                return;
+            }
+            
+            // Basic URL validation
+            if (!longUrl.startsWith('http://') && !longUrl.startsWith('https://')) {
+                resultDiv.innerHTML = '<div class="result error">❌ URL must start with http:// or https://</div>';
+                return;
+            }
+            
+            // Check if URL already exists
+            let existingCode = null;
+            for (let [code, url] of Object.entries(urlDatabase)) {
+                if (url === longUrl) {
+                    existingCode = code;
+                    break;
+                }
+            }
+            
+            let shortCode;
+            if (existingCode) {
+                shortCode = existingCode;
+            } else {
+                do {
+                    shortCode = generateShortCode();
+                } while (urlDatabase[shortCode]);
+                urlDatabase[shortCode] = longUrl;
+            }
+            
+            const shortUrl = `${window.location.origin}/${shortCode}`;
+            
+            resultDiv.innerHTML = `
+                <div class="result">
+                    <strong>✅ Short URL created!</strong><br><br>
+                    <span class="short-url">${shortUrl}</span><br><br>
+                    <button class="copy-btn" onclick="copyToClipboard('${shortUrl}')">📋 Copy to Clipboard</button>
+                    <button onclick="redirectTo('${shortCode}')">🔗 Test Redirect</button>
+                    <br><br>
+                    <small>Original URL: ${longUrl}</small>
+                </div>
+            `;
+            
+            // Save to localStorage
+            localStorage.setItem('shortUrls', JSON.stringify(urlDatabase));
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            alert('Copied to clipboard!');
+        }
+        
+        function redirectTo(shortCode) {
+            const url = urlDatabase[shortCode];
+            if (url) {
+                window.open(url, '_blank');
+            } else {
+                alert('URL not found!');
+            }
+        }
+        
+        // Load saved URLs from localStorage
+        const saved = localStorage.getItem('shortUrls');
+        if (saved) {
+            urlDatabase = JSON.parse(saved);
+        }
+        
+        // Handle hash-based redirects
+        if (window.location.hash) {
+            const code = window.location.hash.substring(1);
+            if (urlDatabase[code]) {
+                window.location.href = urlDatabase[code];
+            }
+        }
+    </script>
+</body>
+</html>

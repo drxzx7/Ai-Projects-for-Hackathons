@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Password Generator</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: auto; }
+        .password-display { background: #f0f0f0; padding: 20px; font-size: 24px; text-align: center; word-break: break-all; border-radius: 5px; margin: 20px 0; }
+        button { background: #28a745; color: white; padding: 10px 20px; border: none; cursor: pointer; margin: 5px; }
+        .copy-btn { background: #007bff; }
+        .options { margin: 20px 0; }
+        .options label { display: block; margin: 10px 0; }
+        input[type="number"] { width: 60px; padding: 5px; margin-left: 10px; }
+        .strength { padding: 10px; margin-top: 10px; border-radius: 5px; text-align: center; }
+        .weak { background: #f8d7da; color: #721c24; }
+        .medium { background: #fff3cd; color: #856404; }
+        .strong { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <h1>🔐 Random Password Generator</h1>
+    
+    <div class="password-display" id="password">Click Generate</div>
+    
+    <div class="options">
+        <label>📏 Length: <input type="number" id="length" min="4" max="32" value="12"></label>
+        <label>🔠 Include Uppercase: <input type="checkbox" id="uppercase" checked></label>
+        <label>🔡 Include Lowercase: <input type="checkbox" id="lowercase" checked></label>
+        <label>🔢 Include Numbers: <input type="checkbox" id="numbers" checked></label>
+        <label>✨ Include Symbols: <input type="checkbox" id="symbols" checked></label>
+    </div>
+    
+    <button onclick="generatePassword()">Generate Password</button>
+    <button class="copy-btn" onclick="copyPassword()">📋 Copy Password</button>
+    
+    <div id="strength" class="strength"></div>
+
+    <script>
+        function generatePassword() {
+            const length = parseInt(document.getElementById('length').value);
+            const useUpper = document.getElementById('uppercase').checked;
+            const useLower = document.getElementById('lowercase').checked;
+            const useNumbers = document.getElementById('numbers').checked;
+            const useSymbols = document.getElementById('symbols').checked;
+            
+            if (!useUpper && !useLower && !useNumbers && !useSymbols) {
+                alert("Select at least one character type!");
+                return;
+            }
+            
+            const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const lowercase = "abcdefghijklmnopqrstuvwxyz";
+            const numbers = "0123456789";
+            const symbols = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+            
+            let chars = "";
+            if (useUpper) chars += uppercase;
+            if (useLower) chars += lowercase;
+            if (useNumbers) chars += numbers;
+            if (useSymbols) chars += symbols;
+            
+            let password = "";
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * chars.length);
+                password += chars[randomIndex];
+            }
+            
+            // Ensure at least one character from each selected type
+            if (useUpper && !/[A-Z]/.test(password)) {
+                password = password.slice(0, -1) + uppercase[Math.floor(Math.random() * uppercase.length)];
+            }
+            if (useLower && !/[a-z]/.test(password)) {
+                password = password.slice(0, -1) + lowercase[Math.floor(Math.random() * lowercase.length)];
+            }
+            if (useNumbers && !/[0-9]/.test(password)) {
+                password = password.slice(0, -1) + numbers[Math.floor(Math.random() * numbers.length)];
+            }
+            if (useSymbols && !/[!@#$%^&*()_+\-=[\]{}|;:,.<>?]/.test(password)) {
+                password = password.slice(0, -1) + symbols[Math.floor(Math.random() * symbols.length)];
+            }
+            
+            document.getElementById('password').innerHTML = password;
+            checkStrength(password);
+        }
+        
+        function checkStrength(password) {
+            let score = 0;
+            const strengthDiv = document.getElementById('strength');
+            
+            if (password.length >= 12) score++;
+            if (password.length >= 16) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[a-z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+            
+            if (score <= 2) {
+                strengthDiv.innerHTML = "Weak Password 🔴";
+                strengthDiv.className = "strength weak";
+            } else if (score <= 4) {
+                strengthDiv.innerHTML = "Medium Password 🟡";
+                strengthDiv.className = "strength medium";
+            } else {
+                strengthDiv.innerHTML = "Strong Password 🟢";
+                strengthDiv.className = "strength strong";
+            }
+        }
+        
+        function copyPassword() {
+            const password = document.getElementById('password').innerHTML;
+            if (password && password !== "Click Generate") {
+                navigator.clipboard.writeText(password);
+                alert("Password copied to clipboard!");
+            } else {
+                alert("Generate a password first!");
+            }
+        }
+        
+        // Generate on load
+        generatePassword();
+    </script>
+</body>
+</html>

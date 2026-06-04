@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Language Translator</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; padding: 10px; }
+        select, button { padding: 10px; margin: 5px; cursor: pointer; }
+        .translate-btn { background: #007bff; color: white; border: none; }
+        .result { background: #f0f0f0; padding: 15px; margin-top: 10px; border-radius: 5px; min-height: 100px; }
+        .swap { background: #6c757d; color: white; border: none; }
+    </style>
+</head>
+<body>
+    <h1>🌐 Language Translator</h1>
+    
+    <textarea id="inputText" placeholder="Enter text to translate..."></textarea>
+    
+    <div>
+        <select id="sourceLang">
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="it">Italian</option>
+            <option value="pt">Portuguese</option>
+        </select>
+        
+        <button class="swap" onclick="swapLanguages()">⇄ Swap</button>
+        
+        <select id="targetLang">
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="it">Italian</option>
+            <option value="pt">Portuguese</option>
+            <option value="en">English</option>
+        </select>
+        
+        <button class="translate-btn" onclick="translateText()">Translate</button>
+    </div>
+    
+    <h3>Translation:</h3>
+    <div id="result" class="result"></div>
+
+    <script>
+        // Demo translation dictionary (hackathon-ready, no API key needed)
+        const translations = {
+            en: { hello: "hola", how: "cómo", are: "estás", you: "tú", world: "mundo", good: "bueno", morning: "mañana", thanks: "gracias", please: "por favor", sorry: "lo siento", yes: "sí", no: "no", love: "amor", beautiful: "hermoso", friend: "amigo" },
+            es: { hola: "hello", cómo: "how", estás: "are", tú: "you", mundo: "world", bueno: "good", mañana: "morning", gracias: "thanks", "por favor": "please", "lo siento": "sorry", sí: "yes", no: "no", amor: "love", hermoso: "beautiful", amigo: "friend" }
+        };
+        
+        // Extended word banks
+        const wordBank = {
+            en: { "hello":"hola", "world":"mundo", "good":"bueno", "morning":"mañana", "thanks":"gracias", "please":"por favor", "sorry":"lo siento", "yes":"sí", "no":"no", "love":"amor", "beautiful":"hermoso", "friend":"amigo", "cat":"gato", "dog":"perro", "house":"casa", "car":"coche", "blue":"azul", "red":"rojo", "green":"verde", "happy":"feliz", "sad":"triste", "big":"grande", "small":"pequeño" },
+            es: { "hola":"hello", "mundo":"world", "bueno":"good", "mañana":"morning", "gracias":"thanks", "por favor":"please", "lo siento":"sorry", "sí":"yes", "no":"no", "amor":"love", "hermoso":"beautiful", "amigo":"friend", "gato":"cat", "perro":"dog", "casa":"house", "coche":"car", "azul":"blue", "rojo":"red", "verde":"green", "feliz":"happy", "triste":"sad", "grande":"big", "pequeño":"small" }
+        };
+        
+        function getSimpleTranslation(text, source, target) {
+            let words = text.toLowerCase().split(/(\s+|[.,!?;:])/);
+            let translated = words.map(word => {
+                let clean = word.toLowerCase();
+                if (wordBank[source] && wordBank[source][clean]) {
+                    let trans = wordBank[source][clean];
+                    if (wordBank[target] && Object.values(wordBank[target]).includes(trans)) {
+                        for (let [key, val] of Object.entries(wordBank[target])) {
+                            if (val === trans) return key;
+                        }
+                    }
+                }
+                return word;
+            });
+            return translated.join("");
+        }
+        
+        function translateText() {
+            const input = document.getElementById('inputText').value;
+            const source = document.getElementById('sourceLang').value;
+            const target = document.getElementById('targetLang').value;
+            
+            if (!input.trim()) {
+                document.getElementById('result').innerHTML = "Please enter text to translate.";
+                return;
+            }
+            
+            let translation = getSimpleTranslation(input, source, target);
+            
+            if (translation === input && input.length > 0) {
+                translation = "⚠️ Demo mode: Full dictionary coming soon. Try words like: hello, world, love, beautiful, friend, cat, dog, house, happy, sad";
+            }
+            
+            document.getElementById('result').innerHTML = `
+                <strong>Translated text:</strong><br>${translation}<br><br>
+                <small><em>💡 Tip: Add Google Translate API for full accuracy in real hackathons!</em></small>
+            `;
+        }
+        
+        function swapLanguages() {
+            const source = document.getElementById('sourceLang');
+            const target = document.getElementById('targetLang');
+            const temp = source.value;
+            source.value = target.value;
+            target.value = temp;
+            translateText();
+        }
+    </script>
+</body>
+</html>

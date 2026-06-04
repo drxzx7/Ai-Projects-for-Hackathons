@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Text-to-Speech Reader</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        textarea { width: 100%; height: 150px; padding: 10px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; border: none; }
+        .speak { background: #28a745; color: white; }
+        .stop { background: #dc3545; color: white; }
+        select { padding: 10px; margin: 10px 0; }
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+    <h1>🔊 Text-to-Speech Reader</h1>
+    
+    <textarea id="textInput" placeholder="Enter text to read aloud..."></textarea>
+    
+    <select id="voiceSelect"></select>
+    
+    <div class="controls">
+        <button class="speak" onclick="speakText()">🔊 Read Aloud</button>
+        <button class="stop" onclick="stopSpeaking()">⏹️ Stop</button>
+        <button onclick="pauseSpeaking()">⏸️ Pause</button>
+        <button onclick="resumeSpeaking()">▶️ Resume</button>
+    </div>
+    
+    <div id="status" style="margin-top: 10px; color: #666;"></div>
+
+    <script>
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        
+        function loadVoices() {
+            const voices = speechSynthesis.getVoices();
+            const voiceSelect = document.getElementById('voiceSelect');
+            voiceSelect.innerHTML = '';
+            voices.forEach(voice => {
+                const option = document.createElement('option');
+                option.value = voice.name;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                voiceSelect.appendChild(option);
+            });
+        }
+        
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        
+        function speakText() {
+            stopSpeaking();
+            
+            const text = document.getElementById('textInput').value;
+            if (!text.trim()) {
+                document.getElementById('status').innerHTML = "Please enter some text first.";
+                return;
+            }
+            
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            
+            const selectedVoice = document.getElementById('voiceSelect').value;
+            const voices = speechSynthesis.getVoices();
+            const voice = voices.find(v => v.name === selectedVoice);
+            if (voice) currentUtterance.voice = voice;
+            
+            currentUtterance.rate = 1;
+            currentUtterance.pitch = 1;
+            currentUtterance.volume = 1;
+            
+            currentUtterance.onstart = () => {
+                document.getElementById('status').innerHTML = "🔊 Reading aloud...";
+            };
+            
+            currentUtterance.onend = () => {
+                document.getElementById('status').innerHTML = "✅ Finished reading.";
+                currentUtterance = null;
+            };
+            
+            currentUtterance.onerror = () => {
+                document.getElementById('status').innerHTML = "❌ Error occurred.";
+                currentUtterance = null;
+            };
+            
+            speechSynthesis.speak(currentUtterance);
+        }
+        
+        function stopSpeaking() {
+            speechSynthesis.cancel();
+            currentUtterance = null;
+            document.getElementById('status').innerHTML = "⏹️ Stopped.";
+        }
+        
+        function pauseSpeaking() {
+            if (speechSynthesis.speaking && !speechSynthesis.paused) {
+                speechSynthesis.pause();
+                document.getElementById('status').innerHTML = "⏸️ Paused.";
+            }
+        }
+        
+        function resumeSpeaking() {
+            if (speechSynthesis.paused) {
+                speechSynthesis.resume();
+                document.getElementById('status').innerHTML = "▶️ Resumed.";
+            }
+        }
+        
+        // Initial load
+        setTimeout(loadVoices, 100);
+    </script>
+</body>
+</html>
