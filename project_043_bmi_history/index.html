@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BMI Calculator with History</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; }
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .calculator { background: #f8f9fa; padding: 20px; border-radius: 15px; }
+        .history { background: #f8f9fa; padding: 20px; border-radius: 15px; max-height: 500px; overflow-y: auto; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+        button { background: #28a745; color: white; padding: 10px; width: 100%; border: none; border-radius: 8px; cursor: pointer; }
+        .result { padding: 15px; margin-top: 15px; border-radius: 10px; text-align: center; }
+        .underweight { background: #fff3cd; color: #856404; }
+        .normal { background: #d4edda; color: #155724; }
+        .overweight { background: #fff3cd; color: #856404; }
+        .obese { background: #f8d7da; color: #721c24; }
+        .history-item { padding: 10px; border-bottom: 1px solid #ddd; margin-bottom: 10px; }
+        .history-date { font-size: 12px; color: #666; }
+        .clear-btn { background: #dc3545; margin-top: 10px; }
+        @media (max-width: 600px) {
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <h1>⚖️ BMI Calculator with History</h1>
+    
+    <div class="container">
+        <div class="calculator">
+            <label>Height (cm):</label>
+            <input type="number" id="height" placeholder="Enter height in cm">
+            
+            <label>Weight (kg):</label>
+            <input type="number" id="weight" placeholder="Enter weight in kg">
+            
+            <button onclick="calculateAndSave()">Calculate & Save</button>
+            
+            <div id="result"></div>
+        </div>
+        
+        <div class="history">
+            <h3>📜 BMI History</h3>
+            <div id="historyList"></div>
+            <button class="clear-btn" onclick="clearHistory()">Clear All History</button>
+        </div>
+    </div>
+
+    <script>
+        let history = [];
+        
+        function loadHistory() {
+            const saved = localStorage.getItem('bmiHistory');
+            if (saved) {
+                history = JSON.parse(saved);
+            }
+            renderHistory();
+        }
+        
+        function saveHistory() {
+            localStorage.setItem('bmiHistory', JSON.stringify(history));
+        }
+        
+        function calculateBMI(height, weight) {
+            const heightInMeters = height / 100;
+            return weight / (heightInMeters * heightInMeters);
+        }
+        
+        function getBMICategory(bmi) {
+            if (bmi < 18.5) return { name: 'Underweight', class: 'underweight', advice: 'Consider gaining weight through healthy nutrition' };
+            if (bmi < 25) return { name: 'Normal weight', class: 'normal', advice: 'Great! Maintain your healthy lifestyle' };
+            if (bmi < 30) return { name: 'Overweight', class: 'overweight', advice: 'Consider regular exercise and balanced diet' };
+            return { name: 'Obese', class: 'obese', advice: 'Consult a healthcare professional for guidance' };
+        }
+        
+        function calculateAndSave() {
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const resultDiv = document.getElementById('result');
+            
+            if (!height || !weight || height <= 0 || weight <= 0) {
+                resultDiv.innerHTML = '<div class="result">❌ Please enter valid height and weight</div>';
+                return;
+            }
+            
+            const bmi = calculateBMI(height, weight);
+            const category = getBMICategory(bmi);
+            const date = new Date().toLocaleString();
+            
+            // Save to history
+            const entry = {
+                id: Date.now(),
+                height: height,
+                weight: weight,
+                bmi: bmi.toFixed(1),
+                category: category.name,
+                date: date
+            };
+            
+            history.unshift(entry);
+            if (history.length > 20) history.pop();
+            saveHistory();
+            renderHistory();
+            
+            // Display result
+            resultDiv.innerHTML = `
+                <div class="result ${category.class}">
+                    <strong>BMI: ${bmi.toFixed(1)}</strong><br>
+                    Category: ${category.name}<br>
+                    <small>💡 ${category.advice}</small>
+                </div>
+            `;
+            
+            // Clear inputs
+            document.getElementById('height').value = '';
+            document.getElementById('weight').value = '';
+        }
+        
+        function renderHistory() {
+            const historyDiv = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyDiv.innerHTML = '<p>No BMI records yet. Calculate your first BMI!</p>';
+                return;
+            }
+            
+            historyDiv.innerHTML = history.map(entry => `
+                <div class="history-item">
+                    <div><strong>BMI: ${entry.bmi}</strong> - ${entry.category}</div>
+                    <div>📏 ${entry.height}cm | ⚖️ ${entry.weight}kg</div>
+                    <div class="history-date">${entry.date}</div>
+                </div>
+            `).join('');
+        }
+        
+        function clearHistory() {
+            if (confirm('Delete all BMI history?')) {
+                history = [];
+                saveHistory();
+                renderHistory();
+                document.getElementById('result').innerHTML = '';
+            }
+        }
+        
+        loadHistory();
+    </script>
+</body>
+</html>

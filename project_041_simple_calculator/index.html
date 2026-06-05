@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Calculator</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 400px; margin: auto; }
+        .calculator { background: #f4f4f4; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .display { background: white; padding: 20px; font-size: 32px; text-align: right; border-radius: 10px; margin-bottom: 20px; min-height: 60px; word-break: break-all; }
+        .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        button { padding: 20px; font-size: 20px; border: none; border-radius: 10px; cursor: pointer; transition: transform 0.1s; }
+        button:active { transform: scale(0.95); }
+        .number { background: #fff; color: #333; }
+        .operator { background: #007bff; color: white; }
+        .equals { background: #28a745; color: white; }
+        .clear { background: #dc3545; color: white; }
+        .zero { grid-column: span 2; }
+    </style>
+</head>
+<body>
+    <h1>🧮 Simple Calculator</h1>
+    
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="appendOperator('/')">÷</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+            <button class="operator" onclick="deleteLast()">⌫</button>
+            
+            <button class="number" onclick="appendNumber('7')">7</button>
+            <button class="number" onclick="appendNumber('8')">8</button>
+            <button class="number" onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('-')">-</button>
+            
+            <button class="number" onclick="appendNumber('4')">4</button>
+            <button class="number" onclick="appendNumber('5')">5</button>
+            <button class="number" onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button class="number" onclick="appendNumber('1')">1</button>
+            <button class="number" onclick="appendNumber('2')">2</button>
+            <button class="number" onclick="appendNumber('3')">3</button>
+            <button class="equals" onclick="calculate()">=</button>
+            
+            <button class="number zero" onclick="appendNumber('0')">0</button>
+            <button class="number" onclick="appendNumber('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        let displayValue = '0';
+        let firstOperand = null;
+        let waitingForSecondOperand = false;
+        let operator = null;
+        
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            display.innerHTML = displayValue;
+        }
+        
+        function appendNumber(number) {
+            if (waitingForSecondOperand) {
+                displayValue = number;
+                waitingForSecondOperand = false;
+            } else {
+                displayValue = displayValue === '0' ? number : displayValue + number;
+            }
+            updateDisplay();
+        }
+        
+        function appendOperator(op) {
+            const inputValue = parseFloat(displayValue);
+            
+            if (firstOperand === null) {
+                firstOperand = inputValue;
+            } else if (operator) {
+                const result = calculateResult();
+                displayValue = String(result);
+                firstOperand = result;
+                updateDisplay();
+            }
+            
+            waitingForSecondOperand = true;
+            operator = op;
+        }
+        
+        function calculateResult() {
+            const secondOperand = parseFloat(displayValue);
+            let result = 0;
+            
+            switch (operator) {
+                case '+':
+                    result = firstOperand + secondOperand;
+                    break;
+                case '-':
+                    result = firstOperand - secondOperand;
+                    break;
+                case '*':
+                    result = firstOperand * secondOperand;
+                    break;
+                case '/':
+                    result = firstOperand / secondOperand;
+                    break;
+                default:
+                    return secondOperand;
+            }
+            
+            return Math.round(result * 1000000) / 1000000;
+        }
+        
+        function calculate() {
+            if (operator === null || waitingForSecondOperand) return;
+            
+            const result = calculateResult();
+            displayValue = String(result);
+            updateDisplay();
+            
+            firstOperand = null;
+            operator = null;
+            waitingForSecondOperand = false;
+        }
+        
+        function clearDisplay() {
+            displayValue = '0';
+            firstOperand = null;
+            operator = null;
+            waitingForSecondOperand = false;
+            updateDisplay();
+        }
+        
+        function deleteLast() {
+            if (displayValue.length === 1) {
+                displayValue = '0';
+            } else {
+                displayValue = displayValue.slice(0, -1);
+            }
+            updateDisplay();
+        }
+        
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+            if (e.key === '.') appendNumber('.');
+            if (e.key === '+') appendOperator('+');
+            if (e.key === '-') appendOperator('-');
+            if (e.key === '*') appendOperator('*');
+            if (e.key === '/') appendOperator('/');
+            if (e.key === 'Enter') calculate();
+            if (e.key === 'Escape') clearDisplay();
+            if (e.key === 'Backspace') deleteLast();
+        });
+        
+        updateDisplay();
+    </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Clock</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+        .clock-container { text-align: center; background: rgba(255,255,255,0.95); padding: 50px; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .time { font-size: 80px; font-weight: bold; color: #333; font-family: monospace; letter-spacing: 5px; }
+        .date { font-size: 24px; color: #666; margin-top: 20px; }
+        .day { font-size: 20px; color: #007bff; margin-top: 10px; }
+        .ampm { font-size: 24px; color: #28a745; margin-left: 10px; }
+        .formats { margin-top: 30px; }
+        .format-btn { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; margin: 5px; }
+        .format-btn.active { background: #28a745; }
+        .alarm-section { margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; }
+        .alarm-input { padding: 10px; margin: 5px; border: 1px solid #ddd; border-radius: 5px; }
+        .alarm-btn { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <div class="time" id="time">--:--:--</div>
+        <div class="date" id="date">Loading...</div>
+        <div class="day" id="day"></div>
+        
+        <div class="formats">
+            <button class="format-btn active" onclick="setFormat(12)">12-Hour Format</button>
+            <button class="format-btn" onclick="setFormat(24)">24-Hour Format</button>
+        </div>
+        
+        <div class="alarm-section">
+            <h3>⏰ Set Alarm</h3>
+            <input type="time" id="alarmTime" class="alarm-input">
+            <button class="alarm-btn" onclick="setAlarm()">Set Alarm</button>
+            <div id="alarmStatus" style="margin-top: 10px; font-size: 12px;"></div>
+        </div>
+    </div>
+
+    <script>
+        let timeFormat = 12;
+        let alarmTime = null;
+        let alarmTriggered = false;
+        
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            let ampm = '';
+            
+            if (timeFormat === 12) {
+                ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours === 0 ? 12 : hours;
+            }
+            
+            const timeString = timeFormat === 12 
+                ? `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`
+                : `${String(hours).padStart(2, '0')}:${minutes}:${seconds}`;
+            
+            document.getElementById('time').innerHTML = timeString;
+            
+            // Date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date').innerHTML = now.toLocaleDateString(undefined, options);
+            document.getElementById('day').innerHTML = `Day ${now.getDate()} of ${now.toLocaleString('default', { month: 'long' })}`;
+            
+            // Check alarm
+            if (alarmTime && !alarmTriggered) {
+                const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                if (currentTime === alarmTime && now.getSeconds() === 0) {
+                    triggerAlarm();
+                }
+            }
+        }
+        
+        function setFormat(format) {
+            timeFormat = format;
+            document.querySelectorAll('.format-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            updateClock();
+        }
+        
+        function setAlarm() {
+            const alarmInput = document.getElementById('alarmTime').value;
+            if (!alarmInput) {
+                alert("Please select a time");
+                return;
+            }
+            
+            alarmTime = alarmInput;
+            alarmTriggered = false;
+            document.getElementById('alarmStatus').innerHTML = `⏰ Alarm set for ${alarmTime}`;
+            document.getElementById('alarmStatus').style.color = "#28a745";
+        }
+        
+        function triggerAlarm() {
+            alarmTriggered = true;
+            document.getElementById('alarmStatus').innerHTML = `🔔 ALARM! Time to wake up! 🔔`;
+            document.getElementById('alarmStatus').style.color = "#dc3545";
+            document.getElementById('alarmStatus').style.fontWeight = "bold";
+            
+            // Play alarm sound
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(440, audioContext.currentTime + 0.5);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 2);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 2);
+                audioContext.resume();
+            } catch(e) {}
+            
+            setTimeout(() => {
+                if (alarmTriggered) {
+                    document.getElementById('alarmStatus').innerHTML = `⏰ Alarm set for ${alarmTime}`;
+                    document.getElementById('alarmStatus').style.color = "#28a745";
+                    document.getElementById('alarmStatus').style.fontWeight = "normal";
+                }
+            }, 5000);
+        }
+        
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather App - My Location</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; text-align: center; }
+        .weather-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 20px; margin-top: 20px; }
+        .temp { font-size: 64px; font-weight: bold; margin: 10px 0; }
+        .location { font-size: 24px; margin: 10px 0; }
+        .condition { font-size: 20px; margin: 10px 0; }
+        .details { display: flex; justify-content: space-around; margin-top: 20px; }
+        .detail { text-align: center; }
+        button { background: #28a745; color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin: 10px; }
+        .loading { display: none; margin: 20px; }
+        .error { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px; margin-top: 20px; }
+        .search-box { display: flex; gap: 10px; margin-top: 20px; }
+        .search-box input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        .search-box button { margin: 0; background: #007bff; }
+    </style>
+</head>
+<body>
+    <h1>🌤️ Weather App</h1>
+    
+    <button onclick="getMyLocationWeather()">📍 Use My Location</button>
+    
+    <div class="search-box">
+        <input type="text" id="citySearch" placeholder="Or search city...">
+        <button onclick="searchCity()">Search</button>
+    </div>
+    
+    <div class="loading" id="loading">⏳ Loading weather data...</div>
+    
+    <div id="weatherResult"></div>
+
+    <script>
+        async function getWeather(lat, lon, cityName = null) {
+            const loadingDiv = document.getElementById('loading');
+            const resultDiv = document.getElementById('weatherResult');
+            
+            loadingDiv.style.display = 'block';
+            resultDiv.innerHTML = '';
+            
+            try {
+                let url;
+                if (lat && lon) {
+                    url = `https://wttr.in/${lat},${lon}?format=j1`;
+                } else if (cityName) {
+                    url = `https://wttr.in/${encodeURIComponent(cityName)}?format=j1`;
+                } else {
+                    throw new Error('No location provided');
+                }
+                
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Weather data not found');
+                
+                const data = await response.json();
+                
+                const location = data.nearest_area[0].areaName[0].value;
+                const country = data.nearest_area[0].country[0].value;
+                const currentTemp = data.current_condition[0].temp_C;
+                const feelsLike = data.current_condition[0].FeelsLikeC;
+                const humidity = data.current_condition[0].humidity;
+                const windSpeed = data.current_condition[0].windspeedKmph;
+                const weatherDesc = data.current_condition[0].weatherDesc[0].value;
+                const uvIndex = data.current_condition[0].uvIndex;
+                const pressure = data.current_condition[0].pressure;
+                
+                let weatherIcon = "☀️";
+                if (weatherDesc.toLowerCase().includes("rain")) weatherIcon = "🌧️";
+                else if (weatherDesc.toLowerCase().includes("cloud")) weatherIcon = "☁️";
+                else if (weatherDesc.toLowerCase().includes("thunder")) weatherIcon = "⛈️";
+                else if (weatherDesc.toLowerCase().includes("snow")) weatherIcon = "❄️";
+                else if (weatherDesc.toLowerCase().includes("fog")) weatherIcon = "🌫️";
+                
+                resultDiv.innerHTML = `
+                    <div class="weather-card">
+                        <div class="location">📍 ${location}, ${country}</div>
+                        <div class="temp">${weatherIcon} ${currentTemp}°C</div>
+                        <div class="condition">${weatherDesc}</div>
+                        <div class="details">
+                            <div class="detail">
+                                <div>🌡️ Feels like</div>
+                                <div><strong>${feelsLike}°C</strong></div>
+                            </div>
+                            <div class="detail">
+                                <div>💧 Humidity</div>
+                                <div><strong>${humidity}%</strong></div>
+                            </div>
+                            <div class="detail">
+                                <div>💨 Wind</div>
+                                <div><strong>${windSpeed} km/h</strong></div>
+                            </div>
+                            <div class="detail">
+                                <div>☀️ UV Index</div>
+                                <div><strong>${uvIndex}</strong></div>
+                            </div>
+                            <div class="detail">
+                                <div>📊 Pressure</div>
+                                <div><strong>${pressure} mb</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}. Please try again.</div>`;
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+        
+        function getMyLocationWeather() {
+            if (!navigator.geolocation) {
+                document.getElementById('weatherResult').innerHTML = '<div class="error">❌ Geolocation is not supported by your browser</div>';
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    getWeather(position.coords.latitude, position.coords.longitude);
+                },
+                (error) => {
+                    document.getElementById('weatherResult').innerHTML = `<div class="error">❌ Unable to get location: ${error.message}</div>`;
+                }
+            );
+        }
+        
+        function searchCity() {
+            const city = document.getElementById('citySearch').value.trim();
+            if (!city) {
+                alert("Please enter a city name");
+                return;
+            }
+            getWeather(null, null, city);
+        }
+        
+        // Load default city on page load
+        setTimeout(() => {
+            getWeather(null, null, "London");
+        }, 100);
+    </script>
+</body>
+</html>

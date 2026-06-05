@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo List</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        .todo-container { background: #f8f9fa; padding: 30px; border-radius: 15px; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .input-group input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+        .input-group button { background: #28a745; color: white; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; }
+        .filters { display: flex; gap: 10px; margin-bottom: 20px; }
+        .filter-btn { background: #6c757d; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; }
+        .filter-btn.active { background: #007bff; }
+        .todo-list { list-style: none; padding: 0; }
+        .todo-item { display: flex; align-items: center; padding: 12px; background: white; margin: 8px 0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .todo-checkbox { margin-right: 15px; width: 20px; height: 20px; cursor: pointer; }
+        .todo-text { flex: 1; font-size: 16px; }
+        .completed .todo-text { text-decoration: line-through; color: #999; }
+        .todo-date { font-size: 11px; color: #999; margin-left: 10px; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-left: 10px; }
+        .stats { margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; color: #666; }
+        .clear-completed { background: #6c757d; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>✅ Todo List</h1>
+    
+    <div class="todo-container">
+        <div class="input-group">
+            <input type="text" id="todoInput" placeholder="Add a new task..." onkeypress="handleEnter(event)">
+            <button onclick="addTodo()">+ Add</button>
+        </div>
+        
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterTodos('all')">All</button>
+            <button class="filter-btn" onclick="filterTodos('active')">Active</button>
+            <button class="filter-btn" onclick="filterTodos('completed')">Completed</button>
+        </div>
+        
+        <ul class="todo-list" id="todoList"></ul>
+        
+        <div class="stats">
+            <span id="itemCount">0 items left</span>
+            <button class="clear-completed" onclick="clearCompleted()">Clear Completed</button>
+        </div>
+    </div>
+
+    <script>
+        let todos = [];
+        let currentFilter = 'all';
+        
+        function loadTodos() {
+            const saved = localStorage.getItem('todos');
+            if (saved) {
+                todos = JSON.parse(saved);
+            } else {
+                todos = [
+                    { id: 1, text: "Welcome to Todo List!", completed: false, date: new Date().toLocaleString() },
+                    { id: 2, text: "Click the checkbox to complete tasks", completed: false, date: new Date().toLocaleString() },
+                    { id: 3, text: "Use filters to organize your tasks", completed: true, date: new Date().toLocaleString() }
+                ];
+            }
+            renderTodos();
+        }
+        
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+        
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                alert("Please enter a task");
+                return;
+            }
+            
+            const newTodo = {
+                id: Date.now(),
+                text: text,
+                completed: false,
+                date: new Date().toLocaleString()
+            };
+            
+            todos.unshift(newTodo);
+            saveTodos();
+            renderTodos();
+            input.value = "";
+        }
+        
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveTodos();
+                renderTodos();
+            }
+        }
+        
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveTodos();
+            renderTodos();
+        }
+        
+        function clearCompleted() {
+            todos = todos.filter(t => !t.completed);
+            saveTodos();
+            renderTodos();
+        }
+        
+        function filterTodos(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderTodos();
+        }
+        
+        function renderTodos() {
+            let filteredTodos = todos;
+            
+            if (currentFilter === 'active') {
+                filteredTodos = todos.filter(t => !t.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTodos = todos.filter(t => t.completed);
+            }
+            
+            const todoList = document.getElementById('todoList');
+            const activeCount = todos.filter(t => !t.completed).length;
+            document.getElementById('itemCount').innerHTML = `${activeCount} item${activeCount !== 1 ? 's' : ''} left`;
+            
+            if (filteredTodos.length === 0) {
+                todoList.innerHTML = '<li style="text-align: center; color: #999; padding: 20px;">No tasks to display</li>';
+                return;
+            }
+            
+            todoList.innerHTML = filteredTodos.map(todo => `
+                <li class="todo-item ${todo.completed ? 'completed' : ''}">
+                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${todo.id})">
+                    <span class="todo-text">${escapeHtml(todo.text)}</span>
+                    <span class="todo-date">${todo.date}</span>
+                    <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+                </li>
+            `).join('');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                addTodo();
+            }
+        }
+        
+        loadTodos();
+    </script>
+</body>
+</html>
