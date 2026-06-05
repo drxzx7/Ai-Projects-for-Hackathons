@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Portfolio | AI Developer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; padding: 60px 20px; }
+        .profile-img { width: 150px; height: 150px; border-radius: 50%; border: 4px solid white; margin-bottom: 20px; object-fit: cover; background: #ddd; display: inline-flex; align-items: center; justify-content: center; font-size: 60px; }
+        h1 { font-size: 48px; margin-bottom: 10px; }
+        .tagline { font-size: 20px; margin-bottom: 20px; opacity: 0.9; }
+        .container { max-width: 1100px; margin: auto; padding: 0 20px; }
+        section { padding: 60px 0; border-bottom: 1px solid #eee; }
+        h2 { font-size: 32px; margin-bottom: 30px; color: #667eea; }
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .project-card { background: #f8f9fa; padding: 20px; border-radius: 10px; transition: transform 0.3s; }
+        .project-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .project-icon { font-size: 40px; margin-bottom: 10px; }
+        .skills { display: flex; flex-wrap: wrap; gap: 10px; }
+        .skill { background: #667eea; color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; }
+        .contact-info { text-align: center; }
+        .social-links a { color: #667eea; text-decoration: none; margin: 0 10px; font-size: 24px; }
+        footer { background: #333; color: white; text-align: center; padding: 20px; }
+        @media (max-width: 768px) {
+            h1 { font-size: 32px; }
+            .projects-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="profile-img">👨‍💻</div>
+        <h1>Alex Developer</h1>
+        <div class="tagline">AI Enthusiast | Full Stack Developer | Hackathon Champion</div>
+        <p>Building amazing things with code and AI</p>
+    </header>
+    
+    <div class="container">
+        <section>
+            <h2>👋 About Me</h2>
+            <p>I'm a passionate developer with 5+ years of experience building web applications and AI-powered tools. I love solving complex problems and creating intuitive user experiences. I've participated in over 20 hackathons and built 50+ AI projects.</p>
+            <br>
+            <p>📍 Based in San Francisco, CA<br>
+            🎓 Computer Science @ Stanford University<br>
+            💼 Currently building cool stuff at TechCorp</p>
+        </section>
+        
+        <section>
+            <h2>🛠️ Skills</h2>
+            <div class="skills">
+                <span class="skill">JavaScript/TypeScript</span>
+                <span class="skill">React</span>
+                <span class="skill">Node.js</span>
+                <span class="skill">Python</span>
+                <span class="skill">Java</span>
+                <span class="skill">HTML/CSS</span>
+                <span class="skill">TensorFlow.js</span>
+                <span class="skill">OpenAI API</span>
+                <span class="skill">Git/GitHub</span>
+            </div>
+        </section>
+        
+        <section>
+            <h2>🚀 Featured Projects</h2>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-icon">🤖</div>
+                    <h3>AI Chatbot</h3>
+                    <p>Intelligent chatbot built with JavaScript and NLP. Can answer questions, tell jokes, and assist with daily tasks.</p>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">📊</div>
+                    <h3>Fake News Detector</h3>
+                    <p>Real-time fake news detection using machine learning. Achieved 94% accuracy on test dataset.</p>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">🎨</div>
+                    <h3>Color Palette Generator</h3>
+                    <p>AI-powered color palette generator that creates harmonious color schemes for designers.</p>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">📝</div>
+                    <h3>Meeting Summarizer</h3>
+                    <p>Automatic meeting transcription and summarization using speech recognition and NLP.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <h2>📊 GitHub Stats</h2>
+            <div style="text-align: center;">
+                <img src="https://github-readme-stats.vercel.app/api?username=yourusername&show_icons=true&theme=purple" alt="GitHub Stats" style="max-width: 100%;">
+            </div>
+        </section>
+        
+        <section>
+            <h2>📫 Contact Me</h2>
+            <div class="contact-info">
+                <div class="social-links">
+                    <a href="#">📧</a>
+                    <a href="#">💼</a>
+                    <a href="#">🐦</a>
+                    <a href="#">💻</a>
+                </div>
+                <p style="margin-top: 20px;">📧 alex.dev@example.com<br>
+                📱 +1 (555) 123-4567</p>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <p>&copy; 2024 Alex Developer. Built with 💻 and ☕</p>
+    </footer>
+
+    <script>
+        // Add some interactivity
+        console.log("Portfolio loaded! 🚀");
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tip Splitter</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: auto; }
+        .container { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 20px; color: white; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 8px; font-size: 16px; }
+        .split-control { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+        .split-control button { width: 40px; padding: 10px; background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; }
+        .split-control input { text-align: center; background: rgba(255,255,255,0.9); margin: 0; }
+        .result { background: rgba(255,255,255,0.2); padding: 20px; border-radius: 15px; margin-top: 20px; text-align: center; }
+        .amount { font-size: 36px; font-weight: bold; }
+        .per-person { margin-top: 10px; font-size: 18px; }
+        button { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Tip Splitter</h1>
+        
+        <label>Bill Amount ($):</label>
+        <input type="number" id="billAmount" placeholder="Enter bill amount" step="any" value="100">
+        
+        <label>Tip Percentage:</label>
+        <select id="tipPercent">
+            <option value="0">0% - No tip</option>
+            <option value="10">10% - Good</option>
+            <option value="15" selected>15% - Great</option>
+            <option value="18">18% - Excellent</option>
+            <option value="20">20% - Outstanding</option>
+            <option value="25">25% - Amazing!</option>
+        </select>
+        
+        <label>Number of People:</label>
+        <div class="split-control">
+            <button onclick="changePeople(-1)">-</button>
+            <input type="number" id="peopleCount" value="2" min="1" readonly>
+            <button onclick="changePeople(1)">+</button>
+        </div>
+        
+        <div class="result">
+            <div>Total with Tip</div>
+            <div class="amount" id="totalAmount">$0.00</div>
+            <div class="per-person" id="perPerson">Each person pays: $0.00</div>
+            <div id="tipAmount" style="margin-top: 10px; font-size: 14px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function changePeople(delta) {
+            const input = document.getElementById('peopleCount');
+            let newValue = parseInt(input.value) + delta;
+            if (newValue < 1) newValue = 1;
+            input.value = newValue;
+            calculateSplit();
+        }
+        
+        function calculateSplit() {
+            const bill = parseFloat(document.getElementById('billAmount').value);
+            const tipPercent = parseFloat(document.getElementById('tipPercent').value);
+            const people = parseInt(document.getElementById('peopleCount').value);
+            
+            if (isNaN(bill) || bill <= 0) {
+                document.getElementById('totalAmount').innerHTML = "$0.00";
+                document.getElementById('perPerson').innerHTML = "Each person pays: $0.00";
+                document.getElementById('tipAmount').innerHTML = "";
+                return;
+            }
+            
+            const tipAmount = bill * (tipPercent / 100);
+            const total = bill + tipAmount;
+            const perPerson = total / people;
+            
+            document.getElementById('totalAmount').innerHTML = `$${total.toFixed(2)}`;
+            document.getElementById('perPerson').innerHTML = `Each person pays: $${perPerson.toFixed(2)}`;
+            document.getElementById('tipAmount').innerHTML = `💡 Tip amount: $${tipAmount.toFixed(2)} (${tipPercent}%)`;
+        }
+        
+        document.getElementById('billAmount').addEventListener('input', calculateSplit);
+        document.getElementById('tipPercent').addEventListener('change', calculateSplit);
+        
+        calculateSplit();
+    </script>
+</body>
+</html>

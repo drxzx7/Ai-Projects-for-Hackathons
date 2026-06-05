@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flashcard App</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; text-align: center; }
+        .flashcard { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 80px 40px; border-radius: 20px; cursor: pointer; margin: 20px 0; min-height: 200px; display: flex; align-items: center; justify-content: center; font-size: 24px; transition: transform 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .flashcard:hover { transform: scale(1.02); }
+        button { background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; margin: 5px; }
+        .add-card { margin: 20px 0; padding: 20px; background: #f4f4f4; border-radius: 10px; }
+        .add-card input { padding: 10px; margin: 5px; width: 40%; }
+        .card-list { margin-top: 20px; max-height: 200px; overflow-y: auto; }
+        .card-item { background: #e9ecef; padding: 8px; margin: 5px; border-radius: 5px; display: inline-block; cursor: pointer; }
+        .card-item.active { background: #007bff; color: white; }
+        .progress { margin: 10px 0; font-size: 14px; color: #666; }
+        .delete-all { background: #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>📇 Flashcard App</h1>
+    
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div id="cardContent">Click to flip</div>
+    </div>
+    
+    <div class="progress" id="progress">Card 0 / 0</div>
+    
+    <div>
+        <button onclick="prevCard()">◀ Previous</button>
+        <button onclick="nextCard()">Next ▶</button>
+        <button onclick="shuffleCards()">🎲 Shuffle</button>
+    </div>
+    
+    <div class="add-card">
+        <h3>Add New Card</h3>
+        <input type="text" id="question" placeholder="Question/Term">
+        <input type="text" id="answer" placeholder="Answer/Definition">
+        <button onclick="addCard()">+ Add Flashcard</button>
+    </div>
+    
+    <div>
+        <button class="delete-all" onclick="deleteAllCards()">🗑️ Delete All Cards</button>
+    </div>
+    
+    <div class="card-list" id="cardList"></div>
+
+    <script>
+        let flashcards = [];
+        let currentIndex = 0;
+        let isFlipped = false;
+        
+        function loadCards() {
+            const saved = localStorage.getItem('flashcards');
+            if (saved) {
+                flashcards = JSON.parse(saved);
+            } else {
+                flashcards = [
+                    { id: 1, question: "What does HTML stand for?", answer: "Hyper Text Markup Language" },
+                    { id: 2, question: "What does CSS stand for?", answer: "Cascading Style Sheets" },
+                    { id: 3, question: "What does JS stand for?", answer: "JavaScript" },
+                    { id: 4, question: "What is React?", answer: "A JavaScript library for building user interfaces" }
+                ];
+            }
+            updateDisplay();
+            renderCardList();
+        }
+        
+        function saveCards() {
+            localStorage.setItem('flashcards', JSON.stringify(flashcards));
+        }
+        
+        function updateDisplay() {
+            if (flashcards.length === 0) {
+                document.getElementById('cardContent').innerHTML = "No flashcards. Add some!";
+                document.getElementById('progress').innerHTML = "Card 0 / 0";
+                return;
+            }
+            
+            const card = flashcards[currentIndex];
+            document.getElementById('cardContent').innerHTML = isFlipped ? card.answer : card.question;
+            document.getElementById('progress').innerHTML = `Card ${currentIndex + 1} / ${flashcards.length}`;
+        }
+        
+        function flipCard() {
+            if (flashcards.length === 0) return;
+            isFlipped = !isFlipped;
+            updateDisplay();
+        }
+        
+        function nextCard() {
+            if (flashcards.length === 0) return;
+            currentIndex = (currentIndex + 1) % flashcards.length;
+            isFlipped = false;
+            updateDisplay();
+            highlightCurrentCard();
+        }
+        
+        function prevCard() {
+            if (flashcards.length === 0) return;
+            currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+            isFlipped = false;
+            updateDisplay();
+            highlightCurrentCard();
+        }
+        
+        function shuffleCards() {
+            for (let i = flashcards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [flashcards[i], flashcards[j]] = [flashcards[j], flashcards[i]];
+            }
+            currentIndex = 0;
+            isFlipped = false;
+            saveCards();
+            updateDisplay();
+            renderCardList();
+        }
+        
+        function addCard() {
+            const question = document.getElementById('question').value.trim();
+            const answer = document.getElementById('answer').value.trim();
+            
+            if (!question || !answer) {
+                alert("Please enter both question and answer");
+                return;
+            }
+            
+            const newCard = {
+                id: Date.now(),
+                question: question,
+                answer: answer
+            };
+            
+            flashcards.push(newCard);
+            saveCards();
+            updateDisplay();
+            renderCardList();
+            
+            document.getElementById('question').value = "";
+            document.getElementById('answer').value = "";
+        }
+        
+        function deleteCard(id) {
+            flashcards = flashcards.filter(card => card.id !== id);
+            if (currentIndex >= flashcards.length) currentIndex = Math.max(0, flashcards.length - 1);
+            saveCards();
+            updateDisplay();
+            renderCardList();
+        }
+        
+        function deleteAllCards() {
+            if (confirm("Delete ALL flashcards?")) {
+                flashcards = [];
+                currentIndex = 0;
+                saveCards();
+                updateDisplay();
+                renderCardList();
+            }
+        }
+        
+        function renderCardList() {
+            const listDiv = document.getElementById('cardList');
+            if (flashcards.length === 0) {
+                listDiv.innerHTML = "<p>No cards yet</p>";
+                return;
+            }
+            
+            listDiv.innerHTML = flashcards.map((card, idx) => `
+                <div class="card-item ${idx === currentIndex ? 'active' : ''}" onclick="goToCard(${idx})">
+                    ${escapeHtml(card.question.substring(0, 20))}...
+                    <button style="background:#dc3545; color:white; margin-left:10px; padding:2px 8px;" onclick="event.stopPropagation(); deleteCard(${card.id})">✖</button>
+                </div>
+            `).join('');
+        }
+        
+        function goToCard(index) {
+            currentIndex = index;
+            isFlipped = false;
+            updateDisplay();
+            renderCardList();
+        }
+        
+        function highlightCurrentCard() {
+            renderCardList();
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        loadCards();
+    </script>
+</body>
+</html>

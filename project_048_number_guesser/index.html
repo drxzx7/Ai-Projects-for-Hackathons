@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Number Guesser</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: auto; text-align: center; }
+        .game { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 20px; color: white; }
+        input { padding: 15px; font-size: 18px; text-align: center; border: none; border-radius: 10px; width: 80%; margin: 10px 0; }
+        button { background: #28a745; color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin: 5px; }
+        .new-game { background: #007bff; }
+        .message { font-size: 20px; margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.2); border-radius: 10px; }
+        .attempts { font-size: 14px; margin-top: 10px; }
+        .hint { font-size: 18px; margin: 10px 0; }
+        .range { font-size: 16px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="game">
+        <h1>🎲 Random Number Guesser</h1>
+        <div class="range">I'm thinking of a number between 1 and 100...</div>
+        
+        <input type="number" id="guessInput" placeholder="Enter your guess" min="1" max="100">
+        <button onclick="makeGuess()">Guess!</button>
+        <button class="new-game" onclick="newGame()">🔄 New Game</button>
+        
+        <div class="message" id="message">Make your first guess!</div>
+        <div class="hint" id="hint"></div>
+        <div class="attempts" id="attempts">Attempts: 0</div>
+        <div id="history" style="margin-top: 15px; font-size: 12px;"></div>
+    </div>
+
+    <script>
+        let secretNumber = 0;
+        let attempts = 0;
+        let guessHistory = [];
+        
+        function newGame() {
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            guessHistory = [];
+            document.getElementById('message').innerHTML = "New game started! Make your first guess!";
+            document.getElementById('message').style.color = "white";
+            document.getElementById('hint').innerHTML = "";
+            document.getElementById('attempts').innerHTML = "Attempts: 0";
+            document.getElementById('guessInput').value = "";
+            document.getElementById('guessInput').disabled = false;
+            document.getElementById('history').innerHTML = "";
+            console.log(secretNumber); // For testing (remove in production)
+        }
+        
+        function makeGuess() {
+            const guess = parseInt(document.getElementById('guessInput').value);
+            const messageDiv = document.getElementById('message');
+            const hintDiv = document.getElementById('hint');
+            
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                messageDiv.innerHTML = "❌ Please enter a number between 1 and 100!";
+                return;
+            }
+            
+            attempts++;
+            guessHistory.push(guess);
+            document.getElementById('attempts').innerHTML = `Attempts: ${attempts}`;
+            document.getElementById('guessInput').value = "";
+            
+            // Update history display
+            document.getElementById('history').innerHTML = `📜 Guesses: ${guessHistory.join(', ')}`;
+            
+            if (guess === secretNumber) {
+                messageDiv.innerHTML = `🎉 CORRECT! You got it in ${attempts} attempts! 🎉`;
+                messageDiv.style.color = "#d4edda";
+                hintDiv.innerHTML = `✨ Perfect guess! The number was ${secretNumber}! ✨`;
+                document.getElementById('guessInput').disabled = true;
+            } else if (guess < secretNumber) {
+                messageDiv.innerHTML = "📈 Too low! Try a higher number.";
+                hintDiv.innerHTML = getHint(guess);
+            } else {
+                messageDiv.innerHTML = "📉 Too high! Try a lower number.";
+                hintDiv.innerHTML = getHint(guess);
+            }
+        }
+        
+        function getHint(lastGuess) {
+            const difference = Math.abs(secretNumber - lastGuess);
+            if (difference > 50) return "🔥 You're freezing cold!";
+            if (difference > 30) return "❄️ You're very cold...";
+            if (difference > 20) return "🌡️ You're cold";
+            if (difference > 10) return "👍 You're warm!";
+            if (difference > 5) return "🔥 Getting hotter!";
+            if (difference > 2) return "🌋 Very hot!";
+            if (difference > 0) return "💥 Extremely hot!";
+            return "";
+        }
+        
+        // Initialize
+        newGame();
+        
+        // Allow Enter key
+        document.getElementById('guessInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') makeGuess();
+        });
+    </script>
+</body>
+</html>
