@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dice Roller Simulator</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; text-align: center; }
+        .dice { font-size: 150px; margin: 20px; padding: 20px; background: #f0f0f0; border-radius: 20px; display: inline-block; }
+        button { background: #007bff; color: white; padding: 12px 30px; border: none; cursor: pointer; font-size: 18px; margin: 10px; border-radius: 10px; }
+        .history { margin-top: 30px; padding: 15px; background: #f4f4f4; border-radius: 10px; max-height: 200px; overflow-y: auto; }
+        .dice-select { margin: 20px; }
+        select { padding: 10px; font-size: 16px; }
+        .roll-count { font-size: 14px; color: #666; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🎲 Dice Roller Simulator</h1>
+    
+    <div class="dice-select">
+        <label>Select Dice: </label>
+        <select id="diceType">
+            <option value="4">D4 (4-sided)</option>
+            <option value="6" selected>D6 (6-sided)</option>
+            <option value="8">D8 (8-sided)</option>
+            <option value="10">D10 (10-sided)</option>
+            <option value="12">D12 (12-sided)</option>
+            <option value="20">D20 (20-sided)</option>
+            <option value="100">D100 (100-sided)</option>
+        </select>
+    </div>
+    
+    <div class="dice" id="diceDisplay">🎲</div>
+    
+    <div>
+        <button onclick="rollDice()">🎲 Roll Dice</button>
+        <button onclick="rollMultiple()">⚡ Roll 5 Times</button>
+        <button onclick="clearHistory()">🗑️ Clear History</button>
+    </div>
+    
+    <div class="roll-count" id="rollCount">Total Rolls: 0</div>
+    
+    <div class="history">
+        <strong>📜 Roll History:</strong>
+        <div id="historyList">No rolls yet</div>
+    </div>
+
+    <script>
+        let rollHistory = [];
+        let totalRolls = 0;
+        
+        const diceFaces = {
+            4: ["⚀", "⚁", "⚂", "⚃"],
+            6: ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"],
+            8: ["🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲"],
+            10: ["🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲"],
+            12: ["🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲"],
+            20: ["🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲"],
+            100: ["🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲", "🎲"]
+        };
+        
+        function rollDice() {
+            const diceType = parseInt(document.getElementById('diceType').value);
+            const result = Math.floor(Math.random() * diceType) + 1;
+            
+            // Animate
+            animateRoll();
+            
+            setTimeout(() => {
+                const diceDisplay = document.getElementById('diceDisplay');
+                if (diceType === 6 && diceFaces[6][result-1]) {
+                    diceDisplay.innerHTML = diceFaces[6][result-1];
+                } else {
+                    diceDisplay.innerHTML = `🎲 ${result}`;
+                }
+                
+                addToHistory(diceType, result);
+                totalRolls++;
+                document.getElementById('rollCount').innerHTML = `Total Rolls: ${totalRolls}`;
+            }, 200);
+            
+            return result;
+        }
+        
+        function animateRoll() {
+            const diceDisplay = document.getElementById('diceDisplay');
+            let frames = 0;
+            const interval = setInterval(() => {
+                const random = Math.floor(Math.random() * 6) + 1;
+                diceDisplay.innerHTML = diceFaces[6][random-1] || "🎲";
+                frames++;
+                if (frames > 10) clearInterval(interval);
+            }, 50);
+        }
+        
+        function rollMultiple() {
+            let results = [];
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const result = rollDice();
+                    results.push(result);
+                }, i * 300);
+            }
+        }
+        
+        function addToHistory(diceType, result) {
+            rollHistory.unshift({ diceType, result, time: new Date().toLocaleTimeString() });
+            if (rollHistory.length > 20) rollHistory.pop();
+            updateHistoryDisplay();
+        }
+        
+        function updateHistoryDisplay() {
+            const historyDiv = document.getElementById('historyList');
+            if (rollHistory.length === 0) {
+                historyDiv.innerHTML = "No rolls yet";
+                return;
+            }
+            
+            historyDiv.innerHTML = rollHistory.map(roll => 
+                `<div>🎲 D${roll.diceType} → ${roll.result} (${roll.time})</div>`
+            ).join('');
+        }
+        
+        function clearHistory() {
+            rollHistory = [];
+            totalRolls = 0;
+            document.getElementById('rollCount').innerHTML = "Total Rolls: 0";
+            updateHistoryDisplay();
+        }
+    </script>
+</body>
+</html>

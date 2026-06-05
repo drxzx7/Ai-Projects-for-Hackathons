@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Color Palette Generator</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 1200px; margin: auto; text-align: center; }
+        .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin: 30px 0; }
+        .color-card { aspect-ratio: 1; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); cursor: pointer; transition: transform 0.2s; }
+        .color-card:hover { transform: scale(1.05); }
+        .hex-code { font-size: 18px; font-weight: bold; margin-top: 20px; background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 5px; }
+        button { background: #007bff; color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin: 5px; }
+        .lock-btn { background: #6c757d; font-size: 14px; padding: 8px 15px; }
+        .locked { background: #dc3545; }
+        .controls { margin: 20px 0; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #28a745; color: white; padding: 10px 20px; border-radius: 8px; display: none; z-index: 1000; }
+    </style>
+</head>
+<body>
+    <h1>🎨 Color Palette Generator</h1>
+    
+    <div class="controls">
+        <button onclick="generatePalette()">🎲 Generate New Palette</button>
+        <button onclick="copyPalette()">📋 Copy All Hex Codes</button>
+        <button onclick="resetLocks()">🔓 Reset All Locks</button>
+    </div>
+    
+    <div class="palette" id="palette"></div>
+    
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        let colors = [];
+        let locks = [false, false, false, false, false];
+        
+        function generateRandomColor() {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
+        }
+        
+        function generatePalette() {
+            for (let i = 0; i < 5; i++) {
+                if (!locks[i]) {
+                    colors[i] = generateRandomColor();
+                }
+            }
+            renderPalette();
+        }
+        
+        function renderPalette() {
+            const paletteDiv = document.getElementById('palette');
+            paletteDiv.innerHTML = '';
+            
+            colors.forEach((color, index) => {
+                const colorCard = document.createElement('div');
+                colorCard.className = 'color-card';
+                colorCard.style.backgroundColor = color;
+                colorCard.innerHTML = `
+                    <div class="hex-code">${color}</div>
+                    <button class="lock-btn ${locks[index] ? 'locked' : ''}" onclick="toggleLock(${index})">
+                        ${locks[index] ? '🔒 Locked' : '🔓 Unlocked'}
+                    </button>
+                `;
+                colorCard.onclick = (e) => {
+                    if (e.target.tagName !== 'BUTTON') {
+                        copyToClipboard(color);
+                    }
+                };
+                paletteDiv.appendChild(colorCard);
+            });
+        }
+        
+        function toggleLock(index) {
+            locks[index] = !locks[index];
+            renderPalette();
+        }
+        
+        function resetLocks() {
+            locks = [false, false, false, false, false];
+            generatePalette();
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 1500);
+        }
+        
+        function copyPalette() {
+            const hexString = colors.join(', ');
+            copyToClipboard(hexString);
+        }
+        
+        // Initialize
+        generatePalette();
+    </script>
+</body>
+</html>

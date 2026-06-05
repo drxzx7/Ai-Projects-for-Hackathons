@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pomodoro Timer</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: auto; text-align: center; }
+        .timer { font-size: 80px; font-weight: bold; font-family: monospace; background: #f4f4f4; padding: 40px; border-radius: 50%; width: 250px; height: 250px; margin: 20px auto; display: flex; align-items: center; justify-content: center; }
+        button { padding: 12px 24px; margin: 5px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        .start { background: #28a745; color: white; }
+        .pause { background: #ffc107; color: black; }
+        .reset { background: #dc3545; color: white; }
+        .mode { margin: 20px 0; }
+        .mode-btn { background: #007bff; color: white; }
+        .mode-btn.active { background: #0056b3; box-shadow: 0 0 5px rgba(0,0,0,0.3); }
+        .session-count { margin-top: 20px; font-size: 14px; color: #666; }
+        .status { font-size: 18px; margin: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🍅 Pomodoro Timer</h1>
+    
+    <div class="mode">
+        <button class="mode-btn" id="workMode" onclick="setMode('work')">📚 Work (25 min)</button>
+        <button class="mode-btn" id="breakMode" onclick="setMode('break')">☕ Break (5 min)</button>
+    </div>
+    
+    <div class="timer" id="timerDisplay">25:00</div>
+    
+    <div>
+        <button class="start" onclick="startTimer()">▶️ Start</button>
+        <button class="pause" onclick="pauseTimer()">⏸️ Pause</button>
+        <button class="reset" onclick="resetTimer()">🔄 Reset</button>
+    </div>
+    
+    <div class="session-count">
+        ✅ Completed Pomodoros: <strong id="pomodoroCount">0</strong>
+    </div>
+    
+    <div id="status" class="status"></div>
+
+    <script>
+        let currentMode = 'work'; // 'work' or 'break'
+        let timeLeft = 25 * 60; // seconds
+        let timerInterval = null;
+        let isRunning = false;
+        let pomodoroCount = 0;
+        
+        const workTime = 25 * 60;
+        const breakTime = 5 * 60;
+        
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timerDisplay').innerHTML = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            // Update status
+            const statusDiv = document.getElementById('status');
+            if (currentMode === 'work') {
+                statusDiv.innerHTML = "📚 Focus on your task!";
+                statusDiv.style.color = "#28a745";
+            } else {
+                statusDiv.innerHTML = "☕ Take a break!";
+                statusDiv.style.color = "#007bff";
+            }
+        }
+        
+        function setMode(mode) {
+            if (isRunning) pauseTimer();
+            currentMode = mode;
+            
+            if (mode === 'work') {
+                timeLeft = workTime;
+                document.getElementById('workMode').classList.add('active');
+                document.getElementById('breakMode').classList.remove('active');
+            } else {
+                timeLeft = breakTime;
+                document.getElementById('breakMode').classList.add('active');
+                document.getElementById('workMode').classList.remove('active');
+            }
+            
+            updateDisplay();
+        }
+        
+        function startTimer() {
+            if (isRunning) return;
+            if (timeLeft <= 0) {
+                resetTimer();
+                return;
+            }
+            
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                    
+                    if (timeLeft === 0) {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        
+                        if (currentMode === 'work') {
+                            pomodoroCount++;
+                            document.getElementById('pomodoroCount').innerHTML = pomodoroCount;
+                            alert("🎉 Work session completed! Time for a break!");
+                            setMode('break');
+                        } else {
+                            alert("☕ Break completed! Ready for another work session?");
+                            setMode('work');
+                        }
+                        
+                        // Auto-start next session (optional)
+                        const audio = new Audio('data:audio/wav;base64,U3RlYWx0aCBzb3VuZA==');
+                        audio.play().catch(e => console.log('Audio not supported'));
+                    }
+                }
+            }, 1000);
+        }
+        
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                isRunning = false;
+            }
+        }
+        
+        function resetTimer() {
+            pauseTimer();
+            if (currentMode === 'work') {
+                timeLeft = workTime;
+            } else {
+                timeLeft = breakTime;
+            }
+            updateDisplay();
+        }
+        
+        // Initialize
+        updateDisplay();
+        document.getElementById('workMode').classList.add('active');
+    </script>
+</body>
+</html>

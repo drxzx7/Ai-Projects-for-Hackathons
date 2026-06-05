@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stopwatch</title>
+    <style>
+        body { font-family: 'Courier New', monospace; padding: 20px; max-width: 600px; margin: auto; text-align: center; }
+        .stopwatch { font-size: 64px; font-weight: bold; background: #000; color: #0f0; padding: 40px; border-radius: 20px; font-family: monospace; margin: 20px 0; }
+        button { padding: 15px 30px; margin: 5px; font-size: 16px; cursor: pointer; border: none; border-radius: 10px; }
+        .start { background: #28a745; color: white; }
+        .pause { background: #ffc107; color: black; }
+        .reset { background: #dc3545; color: white; }
+        .lap { background: #007bff; color: white; }
+        .laps { margin-top: 30px; padding: 20px; background: #f4f4f4; border-radius: 10px; max-height: 300px; overflow-y: auto; text-align: left; }
+        .lap-item { padding: 8px; border-bottom: 1px solid #ddd; font-family: monospace; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>⏱️ Stopwatch</h1>
+    
+    <div class="stopwatch" id="display">00:00:00.00</div>
+    
+    <div>
+        <button class="start" onclick="startStopwatch()">▶️ Start</button>
+        <button class="pause" onclick="pauseStopwatch()">⏸️ Pause</button>
+        <button class="reset" onclick="resetStopwatch()">🔄 Reset</button>
+        <button class="lap" onclick="recordLap()">⏱️ Lap</button>
+    </div>
+    
+    <div class="laps">
+        <strong>📊 Laps:</strong>
+        <div id="lapList">No laps recorded</div>
+    </div>
+
+    <script>
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval = null;
+        let isRunning = false;
+        let laps = [];
+        
+        function formatTime(ms) {
+            const hours = Math.floor(ms / 3600000);
+            const minutes = Math.floor((ms % 3600000) / 60000);
+            const seconds = Math.floor((ms % 60000) / 1000);
+            const milliseconds = Math.floor((ms % 1000) / 10);
+            
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(2, '0')}`;
+        }
+        
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            display.innerHTML = formatTime(elapsedTime);
+        }
+        
+        function startStopwatch() {
+            if (isRunning) return;
+            isRunning = true;
+            startTime = Date.now() - elapsedTime;
+            timerInterval = setInterval(() => {
+                elapsedTime = Date.now() - startTime;
+                updateDisplay();
+            }, 10);
+        }
+        
+        function pauseStopwatch() {
+            if (!isRunning) return;
+            isRunning = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        
+        function resetStopwatch() {
+            pauseStopwatch();
+            elapsedTime = 0;
+            laps = [];
+            updateDisplay();
+            updateLapDisplay();
+        }
+        
+        function recordLap() {
+            if (!isRunning && elapsedTime === 0) {
+                alert("Start the stopwatch first!");
+                return;
+            }
+            
+            const lapTime = formatTime(elapsedTime);
+            const lapNumber = laps.length + 1;
+            laps.unshift({ number: lapNumber, time: lapTime, timestamp: new Date().toLocaleTimeString() });
+            
+            if (laps.length > 20) laps.pop();
+            updateLapDisplay();
+        }
+        
+        function updateLapDisplay() {
+            const lapDiv = document.getElementById('lapList');
+            if (laps.length === 0) {
+                lapDiv.innerHTML = "No laps recorded";
+                return;
+            }
+            
+            lapDiv.innerHTML = laps.map(lap => 
+                `<div class="lap-item">Lap ${lap.number}: ${lap.time} (${lap.timestamp})</div>`
+            ).join('');
+        }
+    </script>
+</body>
+</html>
