@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Drawing Canvas</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 900px; margin: auto; text-align: center; }
+        canvas { border: 2px solid #333; border-radius: 10px; cursor: crosshair; background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .controls { margin: 20px 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+        button, input { padding: 10px 15px; margin: 5px; border: none; border-radius: 8px; cursor: pointer; }
+        button { background: #007bff; color: white; }
+        .clear-btn { background: #dc3545; }
+        .save-btn { background: #28a745; }
+        .color-preview { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #333; }
+        input[type="range"] { width: 150px; }
+        .tool-btn { background: #6c757d; }
+        .tool-btn.active { background: #28a745; }
+    </style>
+</head>
+<body>
+    <h1>🎨 Drawing Canvas</h1>
+    
+    <div class="controls">
+        <div class="color-preview" id="colorPreview" style="background-color: #000000;"></div>
+        <input type="color" id="colorPicker" value="#000000">
+        <input type="range" id="brushSize" min="1" max="50" value="5">
+        <label>Brush Size: <span id="sizeValue">5</span>px</label>
+        <button class="tool-btn active" id="drawBtn" onclick="setTool('draw')">✏️ Draw</button>
+        <button class="tool-btn" id="eraseBtn" onclick="setTool('erase')">🧽 Erase</button>
+        <button class="clear-btn" onclick="clearCanvas()">🗑️ Clear Canvas</button>
+        <button class="save-btn" onclick="saveCanvas()">💾 Save as Image</button>
+    </div>
+    
+    <canvas id="canvas" width="800" height="500"></canvas>
+    
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let drawing = false;
+        let currentTool = 'draw';
+        let currentColor = '#000000';
+        let brushSize = 5;
+        
+        // Initialize canvas
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = currentColor;
+        
+        // Color picker
+        const colorPicker = document.getElementById('colorPicker');
+        const colorPreview = document.getElementById('colorPreview');
+        
+        colorPicker.addEventListener('input', (e) => {
+            currentColor = e.target.value;
+            colorPreview.style.backgroundColor = currentColor;
+            if (currentTool === 'draw') {
+                ctx.strokeStyle = currentColor;
+                ctx.fillStyle = currentColor;
+            }
+        });
+        
+        // Brush size
+        const brushSizeSlider = document.getElementById('brushSize');
+        const sizeValue = document.getElementById('sizeValue');
+        
+        brushSizeSlider.addEventListener('input', (e) => {
+            brushSize = parseInt(e.target.value);
+            sizeValue.innerHTML = brushSize;
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        });
+        
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            if (tool === 'draw') {
+                document.getElementById('drawBtn').classList.add('active');
+                ctx.strokeStyle = currentColor;
+                ctx.globalCompositeOperation = 'source-over';
+            } else {
+                document.getElementById('eraseBtn').classList.add('active');
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.globalCompositeOperation = 'source-over';
+            }
+        }
+        
+        // Drawing functions
+        function startDrawing(e) {
+            drawing = true;
+            const pos = getMousePosition(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+        
+        function draw(e) {
+            if (!drawing) return;
+            const pos = getMousePosition(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+        
+        function stopDrawing() {
+            drawing = false;
+            ctx.beginPath();
+        }
+        
+        function getMousePosition(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            let clientX, clientY;
+            
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            let x = (clientX - rect.left) * scaleX;
+            let y = (clientY - rect.top) * scaleY;
+            
+            x = Math.max(0, Math.min(canvas.width, x));
+            y = Math.max(0, Math.min(canvas.height, y));
+            
+            return { x, y };
+        }
+        
+        function clearCanvas() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = currentColor;
+        }
+        
+        function saveCanvas() {
+            const link = document.createElement('a');
+            link.download = 'my-drawing.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // Event listeners
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', stopDrawing);
+        
+        // Touch support for mobile
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+        
+        // Initialize brush
+        ctx.lineWidth = brushSize;
+        ctx.strokeStyle = currentColor;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+    </script>
+</body>
+</html>

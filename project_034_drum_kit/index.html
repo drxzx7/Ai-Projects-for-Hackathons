@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Drum Kit - Sound Board</title>
+    <style>
+        body { font-family: Arial; padding: 20px; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        h1 { color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .drum-kit { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 800px; margin: 50px auto; }
+        .drum { background: white; padding: 30px; border-radius: 15px; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .drum:active, .playing { transform: scale(0.95); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .drum-key { font-size: 48px; margin-bottom: 10px; }
+        .drum-letter { font-size: 24px; font-weight: bold; color: #667eea; }
+        .drum-sound { font-size: 12px; color: #666; margin-top: 5px; }
+        .instructions { color: white; margin-top: 30px; font-size: 14px; }
+        kbd { background: #333; padding: 5px 10px; border-radius: 5px; font-family: monospace; margin: 0 5px; }
+    </style>
+</head>
+<body>
+    <h1>🥁 Drum Kit - Sound Board</h1>
+    
+    <div class="drum-kit" id="drumKit"></div>
+    
+    <div class="instructions">
+        💡 Click the drums or press the keys: 
+        <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> 
+        <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd>
+    </div>
+
+    <script>
+        const sounds = {
+            'A': { name: 'Kick', emoji: '🥁', sound: 'kick' },
+            'S': { name: 'Snare', emoji: '🥁', sound: 'snare' },
+            'D': { name: 'Hi-Hat', emoji: '🔔', sound: 'hihat' },
+            'F': { name: 'Tom', emoji: '🥁', sound: 'tom' },
+            'G': { name: 'Crash', emoji: '🔔', sound: 'crash' },
+            'H': { name: 'Ride', emoji: '🔔', sound: 'ride' },
+            'J': { name: 'Clap', emoji: '👏', sound: 'clap' },
+            'K': { name: 'Cowbell', emoji: '🔔', sound: 'cowbell' }
+        };
+        
+        // Create Audio contexts using Web Audio API (no external files needed)
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            let frequency = 440;
+            let duration = 0.3;
+            
+            switch(type) {
+                case 'kick': frequency = 80; duration = 0.4; break;
+                case 'snare': frequency = 180; duration = 0.2; break;
+                case 'hihat': frequency = 8000; duration = 0.1; break;
+                case 'tom': frequency = 200; duration = 0.3; break;
+                case 'crash': frequency = 4000; duration = 0.5; break;
+                case 'ride': frequency = 3000; duration = 0.4; break;
+                case 'clap': 
+                    // White noise for clap
+                    const bufferSize = 4096;
+                    const whiteNoise = audioContext.createScriptProcessor(bufferSize, 1, 1);
+                    whiteNoise.onaudioprocess = function(e) {
+                        const output = e.outputBuffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            output[i] = (Math.random() * 2 - 1) * 0.5;
+                        }
+                    };
+                    const clapGain = audioContext.createGain();
+                    whiteNoise.connect(clapGain);
+                    clapGain.connect(audioContext.destination);
+                    clapGain.gain.setValueAtTime(0.5, audioContext.currentTime);
+                    clapGain.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.3);
+                    audioContext.resume();
+                    setTimeout(() => whiteNoise.disconnect(), 300);
+                    return;
+                case 'cowbell': frequency = 1000; duration = 0.2; break;
+                default: frequency = 440;
+            }
+            
+            if (type !== 'clap') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + duration);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + duration);
+                audioContext.resume();
+            }
+        }
+        
+        function playDrum(key) {
+            const soundKey = Object.keys(sounds).find(k => k === key.toUpperCase());
+            if (soundKey && sounds[soundKey]) {
+                playSound(sounds[soundKey].sound);
+                
+                // Visual feedback
+                const drumElement = document.querySelector(`[data-key="${soundKey}"]`);
+                if (drumElement) {
+                    drumElement.classList.add('playing');
+                    setTimeout(() => drumElement.classList.remove('playing'), 200);
+                }
+            }
+        }
+        
+        function createDrumKit() {
+            const kitDiv = document.getElementById('drumKit');
+            
+            Object.keys(sounds).forEach(key => {
+                const drum = sounds[key];
+                const drumDiv = document.createElement('div');
+                drumDiv.className = 'drum';
+                drumDiv.setAttribute('data-key', key);
+                drumDiv.innerHTML = `
+                    <div class="drum-key">${drum.emoji}</div>
+                    <div class="drum-letter">${key}</div>
+                    <div class="drum-sound">${drum.name}</div>
+                `;
+                drumDiv.onclick = () => playDrum(key);
+                kitDiv.appendChild(drumDiv);
+            });
+        }
+        
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            if (sounds[key]) {
+                playDrum(key);
+                e.preventDefault();
+            }
+        });
+        
+        // Initialize
+        createDrumKit();
+    </script>
+</body>
+</html>

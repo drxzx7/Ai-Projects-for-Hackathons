@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Habit Tracker</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; }
+        .add-habit { background: #f4f4f4; padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; gap: 10px; }
+        .add-habit input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .add-habit button { background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        .habit-card { background: white; padding: 15px; margin: 10px 0; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .habit-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .habit-name { font-size: 18px; font-weight: bold; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+        .day { text-align: center; padding: 8px; border-radius: 5px; cursor: pointer; background: #f4f4f4; }
+        .day.completed { background: #28a745; color: white; }
+        .day-name { font-size: 12px; font-weight: bold; }
+        .streak { font-size: 12px; color: #666; margin-top: 5px; }
+        .stats { background: #007bff; color: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>✅ Habit Tracker</h1>
+    
+    <div class="stats" id="stats">
+        Total Habits: 0 | Total Completions: 0
+    </div>
+    
+    <div class="add-habit">
+        <input type="text" id="habitName" placeholder="Enter habit name (e.g., Exercise, Read, Meditate)">
+        <button onclick="addHabit()">+ Add Habit</button>
+    </div>
+    
+    <div id="habitsList"></div>
+
+    <script>
+        let habits = [];
+        const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        
+        function getWeekKey() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const week = Math.floor((now - new Date(year, 0, 1)) / (7 * 24 * 60 * 60 * 1000));
+            return `${year}-W${week}`;
+        }
+        
+        function loadHabits() {
+            const saved = localStorage.getItem('habits');
+            if (saved) {
+                habits = JSON.parse(saved);
+            } else {
+                habits = [
+                    { id: 1, name: "Exercise", completions: {} },
+                    { id: 2, name: "Read 30 min", completions: {} }
+                ];
+            }
+            renderHabits();
+            updateStats();
+        }
+        
+        function saveHabits() {
+            localStorage.setItem('habits', JSON.stringify(habits));
+        }
+        
+        function addHabit() {
+            const nameInput = document.getElementById('habitName');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert("Please enter a habit name");
+                return;
+            }
+            
+            const newHabit = {
+                id: Date.now(),
+                name: name,
+                completions: {}
+            };
+            
+            habits.push(newHabit);
+            saveHabits();
+            renderHabits();
+            updateStats();
+            nameInput.value = "";
+        }
+        
+        function deleteHabit(id) {
+            habits = habits.filter(h => h.id !== id);
+            saveHabits();
+            renderHabits();
+            updateStats();
+        }
+        
+        function toggleCompletion(habitId, dayIndex) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit) return;
+            
+            const weekKey = getWeekKey();
+            if (!habit.completions[weekKey]) {
+                habit.completions[weekKey] = [];
+            }
+            
+            const dayCompleted = habit.completions[weekKey][dayIndex];
+            if (dayCompleted) {
+                habit.completions[weekKey][dayIndex] = false;
+            } else {
+                habit.completions[weekKey][dayIndex] = true;
+            }
+            
+            saveHabits();
+            renderHabits();
+            updateStats();
+        }
+        
+        function calculateStreak(habit) {
+            let streak = 0;
+            const weekKey = getWeekKey();
+            const completions = habit.completions[weekKey] || [];
+            
+            for (let i = 0; i < daysOfWeek.length; i++) {
+                if (completions[i]) streak++;
+                else break;
+            }
+            return streak;
+        }
+        
+        function renderHabits() {
+            const container = document.getElementById('habitsList');
+            const weekKey = getWeekKey();
+            
+            if (habits.length === 0) {
+                container.innerHTML = "<p>No habits yet. Add one above!</p>";
+                return;
+            }
+            
+            container.innerHTML = habits.map(habit => {
+                const completions = habit.completions[weekKey] || [];
+                const streak = calculateStreak(habit);
+                
+                return `
+                    <div class="habit-card">
+                        <div class="habit-header">
+                            <span class="habit-name">${escapeHtml(habit.name)}</span>
+                            <button class="delete-btn" onclick="deleteHabit(${habit.id})">Delete</button>
+                        </div>
+                        <div class="week-grid">
+                            ${daysOfWeek.map((day, i) => `
+                                <div class="day ${completions[i] ? 'completed' : ''}" onclick="toggleCompletion(${habit.id}, ${i})">
+                                    <div class="day-name">${day}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="streak">🔥 Current streak: ${streak} day${streak !== 1 ? 's' : ''}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function updateStats() {
+            const weekKey = getWeekKey();
+            let totalCompletions = 0;
+            
+            habits.forEach(habit => {
+                const completions = habit.completions[weekKey] || [];
+                totalCompletions += completions.filter(c => c === true).length;
+            });
+            
+            document.getElementById('stats').innerHTML = `
+                Total Habits: ${habits.length} | ✅ Total Completions This Week: ${totalCompletions}
+            `;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        loadHabits();
+    </script>
+</body>
+</html>

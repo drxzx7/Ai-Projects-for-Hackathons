@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Color Flipper</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial; transition: background-color 0.3s ease; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { text-align: center; background: rgba(255,255,255,0.9); padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .color-code { font-size: 48px; font-weight: bold; margin: 20px 0; font-family: monospace; }
+        button { background: #333; color: white; padding: 15px 30px; border: none; border-radius: 10px; cursor: pointer; font-size: 18px; margin: 10px; transition: transform 0.2s; }
+        button:hover { transform: scale(1.05); }
+        .history { margin-top: 30px; max-width: 400px; }
+        .history-colors { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+        .history-color { width: 50px; height: 50px; border-radius: 8px; cursor: pointer; border: 2px solid #ddd; transition: transform 0.2s; }
+        .history-color:hover { transform: scale(1.1); }
+        .mode { margin-bottom: 20px; }
+        .mode-btn { background: #6c757d; }
+        .mode-btn.active { background: #28a745; }
+    </style>
+</head>
+<body id="body">
+    <div class="container">
+        <h1>🎨 Color Flipper</h1>
+        
+        <div class="mode">
+            <button class="mode-btn active" onclick="setMode('hex')">🌈 HEX Mode</button>
+            <button class="mode-btn" onclick="setMode('rgb')">🎨 RGB Mode</button>
+        </div>
+        
+        <div class="color-code" id="colorCode">#FFFFFF</div>
+        
+        <button onclick="flipColor()">🎲 Flip Color</button>
+        <button onclick="resetToWhite()">⬜ Reset to White</button>
+        
+        <div class="history">
+            <strong>📜 Color History (click to restore):</strong>
+            <div class="history-colors" id="historyColors"></div>
+        </div>
+    </div>
+
+    <script>
+        let colorHistory = [];
+        let currentMode = 'hex';
+        
+        function getRandomHex() {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
+        }
+        
+        function getRandomRGB() {
+            const r = Math.floor(Math.random() * 256);
+            const g = Math.floor(Math.random() * 256);
+            const b = Math.floor(Math.random() * 256);
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+        
+        function flipColor() {
+            let color;
+            if (currentMode === 'hex') {
+                color = getRandomHex();
+                document.getElementById('colorCode').innerHTML = color;
+            } else {
+                color = getRandomRGB();
+                document.getElementById('colorCode').innerHTML = color;
+            }
+            
+            document.body.style.backgroundColor = color;
+            
+            // Add to history
+            colorHistory.unshift(color);
+            if (colorHistory.length > 10) colorHistory.pop();
+            updateHistoryDisplay();
+        }
+        
+        function updateHistoryDisplay() {
+            const historyDiv = document.getElementById('historyColors');
+            historyDiv.innerHTML = colorHistory.map(color => 
+                `<div class="history-color" style="background-color: ${color};" onclick="restoreColor('${color}')"></div>`
+            ).join('');
+        }
+        
+        function restoreColor(color) {
+            document.body.style.backgroundColor = color;
+            document.getElementById('colorCode').innerHTML = color;
+        }
+        
+        function resetToWhite() {
+            document.body.style.backgroundColor = '#FFFFFF';
+            document.getElementById('colorCode').innerHTML = '#FFFFFF';
+            if (currentMode === 'hex') {
+                document.getElementById('colorCode').innerHTML = '#FFFFFF';
+            } else {
+                document.getElementById('colorCode').innerHTML = 'rgb(255, 255, 255)';
+            }
+        }
+        
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            if (mode === 'hex') {
+                document.querySelector('.mode-btn:first-child').classList.add('active');
+            } else {
+                document.querySelector('.mode-btn:last-child').classList.add('active');
+            }
+            flipColor();
+        }
+        
+        // Initialize
+        resetToWhite();
+    </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Typing Speed Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; text-align: center; }
+        .quote-display { background: #f4f4f4; padding: 30px; border-radius: 10px; font-size: 20px; line-height: 1.5; margin: 20px 0; font-family: monospace; }
+        .quote-input { width: 100%; height: 150px; padding: 15px; font-size: 16px; font-family: monospace; border: 2px solid #ddd; border-radius: 10px; resize: none; }
+        .timer { font-size: 48px; font-weight: bold; margin: 20px 0; }
+        .results { background: #d4edda; padding: 20px; border-radius: 10px; margin-top: 20px; }
+        button { background: #28a745; color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin: 5px; }
+        .reset { background: #007bff; }
+        .correct { color: #28a745; background: #d4edda; }
+        .incorrect { color: #dc3545; background: #f8d7da; text-decoration: underline; }
+        .stats { display: flex; justify-content: space-around; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>⌨️ Typing Speed Test</h1>
+    
+    <div class="timer" id="timer">60</div>
+    
+    <div class="quote-display" id="quoteDisplay"></div>
+    
+    <textarea class="quote-input" id="quoteInput" placeholder="Start typing here..." disabled></textarea>
+    
+    <div>
+        <button onclick="startTest()">▶️ Start Test</button>
+        <button class="reset" onclick="resetTest()">🔄 Reset</button>
+    </div>
+    
+    <div id="results" class="results" style="display: none;"></div>
+
+    <script>
+        const quotes = [
+            "The quick brown fox jumps over the lazy dog.",
+            "Programming is the art of telling another human what you want the computer to do.",
+            "Simplicity is the soul of efficiency.",
+            "Code is like humor. When you have to explain it, it's bad.",
+            "The only way to learn a new programming language is by writing programs in it.",
+            "First, solve the problem. Then, write the code.",
+            "Experience is the name everyone gives to their mistakes.",
+            "Any fool can write code that a computer can understand. Good programmers write code that humans can understand."
+        ];
+        
+        let currentQuote = "";
+        let timerInterval = null;
+        let timeLeft = 60;
+        let testActive = false;
+        
+        function getRandomQuote() {
+            return quotes[Math.floor(Math.random() * quotes.length)];
+        }
+        
+        function displayQuote() {
+            const quoteDisplay = document.getElementById('quoteDisplay');
+            quoteDisplay.innerHTML = currentQuote.split('').map(char => 
+                `<span class="character">${escapeHtml(char)}</span>`
+            ).join('');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function startTest() {
+            if (testActive) return;
+            
+            currentQuote = getRandomQuote();
+            displayQuote();
+            document.getElementById('quoteInput').value = "";
+            document.getElementById('quoteInput').disabled = false;
+            document.getElementById('quoteInput').focus();
+            document.getElementById('results').style.display = "none";
+            
+            timeLeft = 60;
+            document.getElementById('timer').innerHTML = timeLeft;
+            testActive = true;
+            
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    document.getElementById('timer').innerHTML = timeLeft;
+                    
+                    if (timeLeft === 0) {
+                        endTest();
+                    }
+                }
+            }, 1000);
+        }
+        
+        function checkTyping() {
+            if (!testActive) return;
+            
+            const inputText = document.getElementById('quoteInput').value;
+            const quoteChars = document.getElementById('quoteDisplay').querySelectorAll('.character');
+            
+            let correct = true;
+            let correctCount = 0;
+            
+            quoteChars.forEach((charSpan, index) => {
+                const expectedChar = currentQuote[index];
+                const typedChar = inputText[index];
+                
+                if (index >= inputText.length) {
+                    charSpan.className = '';
+                    charSpan.style.backgroundColor = '';
+                } else if (typedChar === expectedChar) {
+                    charSpan.className = 'correct';
+                    correctCount++;
+                } else {
+                    charSpan.className = 'incorrect';
+                    correct = false;
+                }
+            });
+            
+            // Check if completed
+            if (inputText.length === currentQuote.length && correct) {
+                endTest(true);
+            }
+        }
+        
+        function endTest(completed = false) {
+            if (!testActive) return;
+            
+            clearInterval(timerInterval);
+            testActive = false;
+            document.getElementById('quoteInput').disabled = true;
+            
+            const inputText = document.getElementById('quoteInput').value;
+            const timeSpent = 60 - timeLeft;
+            
+            if (completed || inputText.length === currentQuote.length) {
+                const wordsTyped = inputText.trim().split(/\s+/).length;
+                const wpm = Math.round((wordsTyped / timeSpent) * 60);
+                const accuracy = Math.round((inputText.split('').filter((char, i) => char === currentQuote[i]).length / currentQuote.length) * 100);
+                
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('results').innerHTML = `
+                    <strong>🎉 Test Complete! 🎉</strong><br>
+                    📊 WPM: ${wpm} words per minute<br>
+                    ✅ Accuracy: ${accuracy}%<br>
+                    ⏱️ Time: ${timeSpent} seconds<br>
+                    📝 Characters: ${inputText.length}/${currentQuote.length}
+                `;
+            } else {
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('results').innerHTML = `
+                    <strong>⏰ Time's Up!</strong><br>
+                    Try again to improve your speed!
+                `;
+            }
+        }
+        
+        function resetTest() {
+            if (timerInterval) clearInterval(timerInterval);
+            testActive = false;
+            document.getElementById('quoteInput').value = "";
+            document.getElementById('quoteInput').disabled = true;
+            document.getElementById('timer').innerHTML = "60";
+            document.getElementById('results').style.display = "none";
+            currentQuote = getRandomQuote();
+            displayQuote();
+        }
+        
+        document.getElementById('quoteInput').addEventListener('input', checkTyping);
+        
+        // Initialize
+        resetTest();
+    </script>
+</body>
+</html>

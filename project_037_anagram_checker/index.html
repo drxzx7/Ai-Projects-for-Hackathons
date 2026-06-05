@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Anagram Checker</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; text-align: center; }
+        input { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; text-align: center; }
+        button { background: #007bff; color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        .result { padding: 20px; margin-top: 20px; border-radius: 10px; font-size: 24px; }
+        .anagram { background: #d4edda; color: #155724; }
+        .not-anagram { background: #f8d7da; color: #721c24; }
+        .stats { margin-top: 10px; font-size: 14px; }
+        .examples { margin-top: 20px; padding: 15px; background: #f4f4f4; border-radius: 10px; text-align: left; }
+        .example-btn { background: #6c757d; padding: 5px 10px; margin: 3px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>🔄 Anagram Checker</h1>
+    <p>Two words are anagrams if they use the same letters the same number of times.</p>
+    
+    <input type="text" id="word1" placeholder="Enter first word or phrase...">
+    <input type="text" id="word2" placeholder="Enter second word or phrase...">
+    
+    <button onclick="checkAnagram()">Check Anagram</button>
+    
+    <div id="result"></div>
+    
+    <div class="examples">
+        <strong>📝 Examples:</strong><br>
+        <button class="example-btn" onclick="setExample('listen', 'silent')">listen ↔ silent</button>
+        <button class="example-btn" onclick="setExample('triangle', 'integral')">triangle ↔ integral</button>
+        <button class="example-btn" onclick="setExample('astronomer', 'moon starer')">astronomer ↔ moon starer</button>
+        <button class="example-btn" onclick="setExample('hello', 'world')">hello ↔ world</button>
+        <button class="example-btn" onclick="setExample('debit card', 'bad credit')">debit card ↔ bad credit</button>
+    </div>
+
+    <script>
+        function cleanString(str) {
+            return str.toLowerCase().replace(/[^a-z]/g, '').split('').sort().join('');
+        }
+        
+        function checkAnagram() {
+            const word1 = document.getElementById('word1').value;
+            const word2 = document.getElementById('word2').value;
+            const resultDiv = document.getElementById('result');
+            
+            if (!word1.trim() || !word2.trim()) {
+                resultDiv.innerHTML = '<div class="result not-anagram">❌ Please enter both words</div>';
+                return;
+            }
+            
+            const cleaned1 = cleanString(word1);
+            const cleaned2 = cleanString(word2);
+            const isAnagram = cleaned1 === cleaned2 && cleaned1.length > 0;
+            
+            if (isAnagram) {
+                resultDiv.innerHTML = `
+                    <div class="result anagram">
+                        ✅ "${escapeHtml(word1)}" and "${escapeHtml(word2)}" ARE anagrams!
+                        <div class="stats">Both use the same letters: ${cleaned1.split('').join(', ')}</div>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="result not-anagram">
+                        ❌ "${escapeHtml(word1)}" and "${escapeHtml(word2)}" are NOT anagrams.
+                        <div class="stats">Letters don't match: "${cleaned1}" ≠ "${cleaned2}"</div>
+                    </div>
+                `;
+            }
+        }
+        
+        function setExample(word1, word2) {
+            document.getElementById('word1').value = word1;
+            document.getElementById('word2').value = word2;
+            checkAnagram();
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
